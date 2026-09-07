@@ -10,8 +10,8 @@
       "name": "gdp-padroes",
       "displayName": "Padroes Guia do Paciente",
       "source": "./plugins/gdp-padroes",
-      "description": "Sistema visual do Guia do Paciente, gramatica do template institucional, e as skills de deck, release notes e one page. Requer o plugin rumbo-core, do marketplace rumbo.",
-      "version": "0.2.0",
+      "description": "Sistema visual do Guia do Paciente, gramatica do template institucional, e as skills de deck, release notes e one page. O one page publica um artifact de tres abas numa URL so: One page, Roadmap Conselho e Roadmap detalhado. Requer o plugin rumbo-core, do marketplace rumbo.",
+      "version": "0.3.0",
       "author": {
         "name": "Rumbo"
       },
@@ -24,7 +24,9 @@
         "marca",
         "one-page",
         "roadmap",
-        "linear"
+        "linear",
+        "conselho",
+        "farol"
       ],
       "defaultEnabled": true
     }
