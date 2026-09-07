@@ -1,0 +1,25 @@
+/* Tema Guia do Paciente para release notes.
+   Fonte de verdade: @theme em apps/web/guia_do_paciente/assets/css/app.css.
+   NÃO é a paleta do PPT institucional: aquele está no navy legado, com roxo de
+   marca antiga. Ver contexto/sistema-visual.md.
+
+   Restrições de acessibilidade que este tema respeita (auditoria 0007):
+   - lima sobre branco dá 2,02:1 e reprova. Lima só sobre verde-escuro (5,11:1).
+   - laranja como texto dá 3,14:1 e reprova. Laranja é reservado a CTA, e um
+     documento de leitura não tem CTA: por isso ele não aparece aqui.
+   - verde-escuro sobre branco dá 10,34:1 e passa folgado.
+   - cinza auxiliar #6b6b6b (5,33:1). Nunca #808080. */
+:root {
+  --acento:     #004b24;   /* brand-green, autoridade */
+  --lima:       #9fc418;   /* brand-lime, só sobre verde-escuro */
+  --tinta:      #004b24;
+  --texto:      #202020;   /* neutro de UI do produto */
+  --apagado:    #6b6b6b;   /* piso de contraste, não baixar */
+  --regua:      #DDE3DE;
+  --papel:      #FFFFFF;
+  --fundo-app:  #f7f7f5;   /* fundo de app do produto */
+  --fundo-area: #f7f7f5;
+  --fonte-titulo: "Inter Tight", "Inter", -apple-system, sans-serif;
+  --fonte-corpo:  "Inter Tight", "Inter", -apple-system, sans-serif;
+  --fonte-display: "Playfair Display", Georgia, serif;
+}

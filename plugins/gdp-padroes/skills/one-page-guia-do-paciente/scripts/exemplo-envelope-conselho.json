@@ -1,0 +1,94 @@
+{
+  "_leia": "Documentacao real do formato do ROADMAP DO CONSELHO, a terceira trilha. Ele nao e o corte enxuto nem o detalhado: e a leitura de fora, no formato dos slides do deck. Copie a forma, nao os valores.",
+
+  "_por_que_existe": "O roadmap por semana serve para governar por dentro e e ilegivel para quem entra uma vez por mes. O Conselho quer duas perguntas respondidas: o que ja esta de pe, e o que sai no lancamento. Slide inteiro por marco, sem quinzena, sem ocorrencia, sem estacionamento.",
+
+  "time": "guia-do-paciente",
+  "kind": "roadmap",
+  "year": 2026,
+  "quarter": 3,
+
+  "_insight": "OMITA o insight aqui. Sem ele, o Conselho herda o headline do one page, e os dois nao tem como divergir na semana em que alguem editar so um. Declare o campo apenas quando a divergencia for escolha, e ai ela e explicita.",
+
+  "body_md": "## O que mudou desde o ultimo Conselho\n\nO bloco de prosa fica DEPOIS dos slides, e existe para reconciliar. O deck que o Conselho viu e o roadmap de hoje divergem, e quem le precisa saber em que. Se nao houver divergencia, o corpo fica curto ou nao existe.",
+
+  "meta": {
+    "modo": "now_next_later",
+    "_modo": "Sempre now_next_later nesta trilha. Timeline aqui devolveria a grade que o Conselho nao le.",
+
+    "marcos": [
+      {
+        "estado": "now",
+        "rotulo": "Now",
+        "titulo": "MVP do Portal em Producao",
+        "data": "Julho/26",
+        "selo": "Entregue"
+      },
+      {
+        "estado": "next",
+        "rotulo": "Next",
+        "titulo": "Lancamento do Guia",
+        "data": "29 de setembro, no TJCC"
+      }
+    ],
+    "_marcos": [
+      "Um slide por marco, na ordem declarada. Cada um vira uma faixa em seta com o rotulo grande, o marco e a data, e uma tabela abaixo.",
+      "selo e opcional e sai como pilula ao lado do rotulo. Use no marco entregue.",
+      "O ESTADO NAO DEPENDE DE COR: o slide entregue vem preenchido em verde escuro, o que vem por vir vem em faixa clara. Preenchimento e forma, e quem nao distingue as cores continua vendo um cheio e um vazado. O selo escrito remove a duvida que sobrar.",
+      "'later' e valido no formato e ficou de fora por decisao: o Conselho olha o que esta de pe e o que sai. O horizonte de expansao vive no ESTACIONAMENTO do roadmap detalhado, tipado e com motivo."
+    ]
+  },
+
+  "itens": [
+    {
+      "kind": "roadmap_item",
+      "slug": "c-buscador-medicamento",
+      "texto": "Buscador de medicamento",
+      "payload": {
+        "estadoNnl": "now",
+        "descricao": "Medicamentos registrados na Anvisa, com atualizacao e curadoria automatizadas.",
+        "_descricao": "A linha sob o titulo, na celula de entrega. E ela que faz a tabela dizer alguma coisa a quem nao acompanha a semana."
+      }
+    },
+    {
+      "kind": "roadmap_item",
+      "slug": "c-buscador-preco",
+      "texto": "Buscador de preco",
+      "payload": {
+        "estadoNnl": "next",
+        "descricao": "Preco medio de e-commerce nas dez maiores redes do pais.",
+        "nota": "Era top 5 no deck de setembro",
+        "_nota": "Linha em caixa alta pequena sob a descricao. Use para reconciliar com o que o Conselho ja viu, e para marcar caminho critico. Nao repita o que a coluna de risco ja diz.",
+
+        "farol": "verde",
+        "_farol": "verde, laranja, vermelho ou cinza, que sao no prazo, atencao, risco e parado. NA LINHA sai so a bola, porque rotulo ao lado dela rouba a leitura de relance. A palavra vive no aria-label, no title, e na legenda que o renderizador poe sob a tabela associando cada bola ao nome dela.",
+        "_farol_e_julgamento": "O farol e de quem conduz o produto, nao seu. Preencha a partir do que o documento ja afirma, e diga que preencheu para a pessoa corrigir.",
+
+        "completude": "70%",
+        "_completude": "TEXTO de exibicao, como o destaque do objetivo. Percentual, fracao, ou vazio.",
+
+        "risco": "Faltam tres das dez redes.",
+        "_risco": "Uma frase. E o que o Conselho le depois da bola, e precisa ser fato que ja esta no documento, nao avaliacao nova."
+      }
+    },
+    {
+      "kind": "roadmap_item",
+      "slug": "c-integracao-programas",
+      "texto": "Integracao de programas",
+      "payload": {
+        "estadoNnl": "next",
+        "destaque": "cortado",
+        "_destaque": "cortado risca a linha e apaga. O item NAO se apaga da tabela: a decisao de largar e informacao, e some com a linha some o registro de que alguem decidiu.",
+        "descricao": "Integracao de cadastro de regras e auto cadastro de pacientes de PBM e PSP.",
+        "farol": "cinza",
+        "completude": "5%",
+        "risco": "Estacionada. Depende de acordo com operadores de PBM e com a industria."
+      }
+    }
+  ],
+
+  "_colunas_condicionais": "As colunas farol, completude e risco so aparecem no marco em que ao menos um item as tem. No Now elas seriam uma coluna de cem por cento e uma coluna vazia, que nao informam nada.",
+
+  "leituras": [],
+  "_leituras": "Vazio. Indicador e do one page."
+}

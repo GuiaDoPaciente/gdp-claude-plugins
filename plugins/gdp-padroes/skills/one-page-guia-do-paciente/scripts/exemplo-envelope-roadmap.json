@@ -1,0 +1,131 @@
+{
+  "_leia": "Este arquivo e a documentacao real do formato do roadmap. O que o exemplo nao mostra, o modelo infere errado: por isso os dois modos, a faixa outros e o anexo de issue aparecem aqui de proposito. Copie a forma, nao os valores.",
+
+  "time": "guia-do-paciente",
+  "kind": "roadmap",
+  "year": 2026,
+  "quarter": 3,
+
+  "insight": "A trilha de acesso passa a caber num fluxo so, e o PSP sai do trimestre para nao competir com ela.",
+
+  "body_md": "## O trimestre\n\nDuas apostas e uma renuncia. O panorama de acesso e a conversao de cadastro andam juntos porque dependem da mesma tela. O PSP sai: sem parceria assinada, construir a integracao seria trabalho em cima de suposicao.",
+
+  "meta": {
+    "modo": "timeline",
+    "_modo": "timeline ou now_next_later. Trocavel a qualquer momento, e vale da versao em diante.",
+
+    "granularidade": "quinzena",
+    "_granularidade": "So no modo timeline. Prefira a unidade curta: coluna longa esconde atraso.",
+
+    "faixas": [
+      {
+        "slug": "acesso-num-fluxo",
+        "titulo": "Acesso num fluxo so",
+        "tipo": "objetivo",
+        "aposta": "Quem chega com o nome do remedio sai sabendo o caminho mais barato, sem voltar para a busca."
+      },
+      {
+        "slug": "conversao-cadastro",
+        "titulo": "Conversao de cadastro",
+        "tipo": "objetivo"
+      },
+      {
+        "slug": "outros",
+        "titulo": "Outros",
+        "tipo": "outros",
+        "_regra": "A faixa outros SEMPRE existe, nos dois modos, e se declara como as demais. Ela e honestidade, nao sobra: e onde entra o que foi feito e nao se liga a objetivo nenhum. Trimestre em que ela fica vazia e trimestre em que alguem escondeu alguma coisa."
+      }
+    ],
+
+    "granularidade": "semana",
+    "colunas": [
+      { "slug": "s0607", "rotulo": "6 jul", "inicio": "2026-07-06", "fim": "2026-07-12", "grupo": "1a-jul" },
+      { "slug": "s1307", "rotulo": "13 jul", "inicio": "2026-07-13", "fim": "2026-07-19", "grupo": "1a-jul" },
+      { "slug": "s2007", "rotulo": "20 jul", "inicio": "2026-07-20", "fim": "2026-07-26", "grupo": "2a-jul" },
+      { "slug": "s3108", "rotulo": "31 ago · c25", "inicio": "2026-08-31", "fim": "2026-09-06", "grupo": "1a-set" },
+      { "slug": "s0709", "rotulo": "7 set · c26", "inicio": "2026-09-07", "fim": "2026-09-13", "grupo": "1a-set", "atual": true }
+    ],
+    "_colunas": "So no modo timeline. A coluna e a SPRINT do time, semana a semana. Uma unica coluna leva atual: true. Onde o Linear confirma o ciclo por numero, ele entra no rotulo: c25, c26. O linear-server so devolve tres ciclos por consulta, entao numere so os confirmados e conte os demais pela mesma cadencia, declarando isso no corpo.",
+
+    "grupos": [
+      { "slug": "1a-jul", "rotulo": "1a jul" },
+      { "slug": "2a-jul", "rotulo": "2a jul" },
+      { "slug": "1a-set", "rotulo": "1a set", "atual": true }
+    ],
+    "_grupos": [
+      "O CORTE ENXUTO NAO E UM SEGUNDO ROADMAP: ele e este mesmo, agrupado. Cada coluna declara em que grupo cai, o detalhado renderiza as colunas e o enxuto renderiza os grupos.",
+      "E isso que permite semana no roadmap detalhado e quinzena no one page sem manter duas grades. Duas grades divergem em semanas, e a divergencia so aparece quando alguem decide com base na errada.",
+      "Quando um esforco atravessa a quinzena, o mesmo texto cai duas vezes na celula agrupada. O renderizador deduplica por texto no enxuto, e o detalhado continua mostrando semana a semana.",
+      "Sem grupos declarados, os dois cortes usam as mesmas colunas, que e o comportamento anterior."
+    ]
+  },
+
+  "itens": [
+    {
+      "kind": "roadmap_item",
+      "slug": "panorama-sete-formas",
+      "texto": "Panorama das sete formas de acesso numa tela",
+      "payload": {
+        "_ATENCAO": "faixa e coluna moram DENTRO de payload, nao no nivel do item. Fora daqui a regua reprova.",
+        "faixa": "acesso-num-fluxo",
+        "coluna": "s0709",
+        "destaque": "risco",
+
+        "alvo": "alvo 162 acumulados ate 13/9",
+        "_alvo": "Linha apagada sob o texto da celula. E o que transforma a barra de risco em afirmacao verificavel: sem ela, 'risco' e opiniao; com ela, e o acumulado ficando abaixo do numero. So declare alvo que exista NA UNIDADE PUBLICADA: converter da unidade interna para a do artefato e produzir numero.",
+
+        "_destaque": "Tom da celula, opcional. Tres valores, e nenhum deles e decoracao: 'risco' e o que a conversa da semana discute, e sai com barra de atencao; 'previsto' e o que esta planejado e ainda nao comecou, e sai em italico apagado; 'cortado' e o que saiu do escopo, e sai riscado, apagado e menor. Vazio e o estado normal.",
+        "_cortado": "Item cortado NAO se apaga da grade. A decisao de largar e informacao, e costuma ser a mais valiosa do trimestre: sumir com a linha some com o registro de que alguem decidiu. Ele fica visivel, riscado, e o corpo do roadmap explica por que.",
+        "_sem_cor_sozinha": "Os tres tons sao forma antes de tinta: barra, italico e risco no texto. Quem nao distingue as cores le os tres. Se voce criar um quarto tom, ele segue a mesma regra.",
+        "_como_ler": "Quem usa qualquer tom explica os tons no body_md, na secao de como ler a grade. Tom que a pagina mostra e o leitor nao sabe interpretar e ruido.",
+
+        "issues": [
+          {
+            "id": "GUI-244",
+            "titulo": "Extracao do painel PFPB trava a montagem do panorama",
+            "prioridade": "Urgent",
+            "estado": "In Progress",
+            "url": "https://linear.app/guia-do-paciente/issue/GUI-244"
+          }
+        ],
+        "_issues": "Ocorrencias anexadas a celula. Aparecem como chip SO na aba de roadmap, nunca no one page: o corte enxuto tem que continuar enxuto. Anexe o que a conversa discute (o que trava, e o que saiu no periodo), nao a lista inteira.",
+        "_congelamento": "O CONJUNTO de issues fica congelado nesta versao; o LINK aponta para o estado vivo de cada uma. Uma issue listada como aberta na v2 pode estar fechada quando alguem clicar. E o comportamento certo, e quem le precisa ser avisado."
+      }
+    },
+    {
+      "kind": "roadmap_item",
+      "slug": "muro-de-cadastro-precos",
+      "texto": "Muro de cadastro nos precos",
+      "payload": { "faixa": "conversao-cadastro", "coluna": "2a-jul" }
+    },
+    {
+      "kind": "roadmap_item",
+      "slug": "pacote-dados-mensal",
+      "texto": "Pacote mensal de dados de medicamento",
+      "payload": {
+        "faixa": "outros",
+        "coluna": "1a-jul",
+        "_por_que_outros": "Foi feito, e relevante, e nao se liga a nenhum dos dois objetivos do trimestre."
+      }
+    },
+    {
+      "kind": "roadmap_item",
+      "slug": "integracao-psp",
+      "texto": "Integracao com programa de suporte ao paciente",
+      "payload": {
+        "faixa": "acesso-num-fluxo",
+        "estadoNnl": "parking",
+        "estacionamento": { "tipo": "oportunidade", "motivo": "Sem parceria assinada, a integracao seria trabalho em cima de suposicao." },
+        "descricao": "Uma linha sobre o que a iniciativa e, exibida sob o titulo.",
+        "_descricao": "Com mais de tres itens parados, o titulo sozinho para de dizer o suficiente para quem le.",
+        "_estacionamento": "Lista LIMITADA e TIPADA (oportunidade ou dor). Sem limite vira cemiterio; sem motivo registrado vira lista de arrependimentos. No modo timeline o item estacionado dispensa coluna.",
+        "_horizonte": "O 'Later' do deck do Conselho mora AQUI, e nao na aba do Conselho. Cada iniciativa daquele slide vira uma oportunidade estacionada, com motivo. Motivo compartilhado por varias e aceitavel quando ele e a verdade (o horizonte depois do lancamento); motivo especifico e melhor quando existe."
+      }
+    }
+  ],
+
+  "leituras": [],
+  "_leituras": "Vazio no roadmap. Indicador e do one page.",
+
+  "_now_next_later": "No modo now_next_later nao ha colunas: cada item leva payload.estadoNnl em now, next, later ou parking, e o foco deixa de ser atividade e passa a ser marco grande com criterio de conclusao. Marco sem criterio de conclusao e desejo."
+}

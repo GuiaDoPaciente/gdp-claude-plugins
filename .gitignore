@@ -1,0 +1,14 @@
+.DS_Store
+*.local.json
+.env
+.env.*
+
+# Cache de trabalho da skill de one page: envelope, briefing, dump do Linear e HTML
+# renderizado. Tudo isso se reconstroi do artifact, que guarda os envelopes de cada
+# versao no bloco gdp-envelopes.
+.gdp-one-page/*
+
+# A triagem NAO se reconstroi. Ela guarda o que ficou FORA do roadmap e por que, e o
+# que ficou de fora nao aparece em envelope nenhum. Perder este arquivo e voltar a
+# fazer as mesmas perguntas na semana seguinte, sobre os mesmos itens.
+!.gdp-one-page/triagem.json

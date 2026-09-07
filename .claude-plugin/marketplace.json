@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "gdp",
+  "description": "Plugins do Guia do Paciente para o Claude: sistema visual da marca, decks, release notes e a governanca de produto.",
+  "owner": {
+    "name": "Guia do Paciente"
+  },
+  "plugins": [
+    {
+      "name": "gdp-padroes",
+      "displayName": "Padroes Guia do Paciente",
+      "source": "./plugins/gdp-padroes",
+      "description": "Sistema visual do Guia do Paciente, gramatica do template institucional, e as skills de deck, release notes e one page. Requer o plugin rumbo-core, do marketplace rumbo.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Rumbo"
+      },
+      "category": "productivity",
+      "tags": [
+        "guia-do-paciente",
+        "gdp",
+        "deck",
+        "release-notes",
+        "marca",
+        "one-page",
+        "roadmap",
+        "linear"
+      ],
+      "defaultEnabled": true
+    }
+  ]
+}

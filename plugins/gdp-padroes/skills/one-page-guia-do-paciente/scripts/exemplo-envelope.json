@@ -1,0 +1,139 @@
+{
+  "_leia": "Documentacao real do formato do one page. Os quatro kind de item e os seis generos de decisao aparecem aqui de proposito. Copie a forma, nao os valores.",
+
+  "time": "guia-do-paciente",
+  "kind": "one_page",
+  "year": 2026,
+  "quarter": 3,
+
+  "insight": "O panorama de acesso ficou de pe, e o gargalo mudou de lugar: agora e o cadastro que segura a conversao, nao a busca.",
+  "_insight": "Uma frase: o que e essencial e o que mudou. Se voce nao consegue escreve-la, o documento ainda nao esta pronto. Publicar sem ela e recusado.",
+
+  "meta": {
+    "roadmapVersao": 2,
+    "_roadmapVersao": "OBRIGATORIO depois que existe roadmap publicado. O one page NAO copia a grade: ele aponta a versao, e o corte enxuto e gerado dela. Sem apontar, a leitura cai no roadmap mais recente, e publicar um roadmap novo mudaria a grade de um documento ja publicado sem ninguem ter editado nada."
+  },
+
+  "body_md": "## Onde estamos\n\nO panorama das sete formas de acesso entrou em producao na primeira quinzena de setembro, e a busca deixou de ser o gargalo. Quem chega com o nome do remedio hoje sai da primeira tela sabendo o caminho.\n\nO problema andou para a frente do funil. A tela seguinte pede cadastro para mostrar preco, e e ali que a sessao termina.\n\n## Indicadores\n\nA leitura de conclusao de fluxo ({{conclusao-fluxo}}) esconde duas populacoes: quem ja tinha conta conclui bem, e quem chega novo para no muro. A variacao de {{conclusao-fluxo.delta_pct}} vem quase toda do primeiro grupo, e por isso ela nao e boa noticia ainda.\n\nO tempo ate a primeira recomendacao caiu, e essa sim e consequencia direta do panorama.\n\n## O que decidimos\n\nO PSP sai do trimestre. Sem parceria assinada, a integracao seria construida em cima de suposicao, e o custo de desfazer e maior que o de esperar.",
+
+  "_body_md": [
+    "O corpo e a NARRATIVA que a tabela nao conta. Se voce nao tem nada a dizer alem do que os numeros ja mostram, deixe curto.",
+    "PROIBIDO: escrever a grade do roadmap ou a tabela de indicadores em markdown. As duas sao montadas dos dados, e escrever qualquer uma produz um documento que parece certo e diverge da fonte na semana seguinte. A regua reprova qualquer linha comecando com barra vertical.",
+    "MARCADOR: dentro do bloco de indicadores o valor entra por {{identificador}} e {{identificador.delta_pct}}, nunca como digito. Quem substitui e o renderizador, a partir da leitura congelada na versao. Digito solto ali e reprovado."
+  ],
+
+  "itens": [
+    {
+      "kind": "okr",
+      "slug": "acesso-num-fluxo",
+      "texto": "Quem chega com o nome do remedio sai sabendo o caminho mais barato",
+      "payload": {
+        "destaque": "3 de 4 marcos",
+        "_destaque": "TEXTO de exibicao, nao decimal. Percentual, fracao de marcos, duracao, contagem, ou a ausencia declarada. Forcar tudo a virar percentual produz numero falso.",
+        "estado": "ativo",
+        "_estado": "ativo ou abandonado. Objetivo abandonado permanece visivel, riscado: apagar a linha esconde a decisao de abandonar, que costuma ser a informacao mais valiosa do trimestre."
+      }
+    },
+
+    {
+      "kind": "decisao",
+      "slug": "psp-sai-do-trimestre",
+      "genero": "decisao_roadmap",
+      "texto": "O PSP sai do trimestre. Entra o muro de cadastro, que estava na segunda quinzena de julho e nao fechou.",
+      "afeta_roadmap_slug": "acesso-num-fluxo",
+      "_exige": "genero decisao_roadmap EXIGE afeta_roadmap_slug: sem ele a decisao nao e rastreavel na semana seguinte, e o historico do roadmap nao se escreve sozinho."
+    },
+    {
+      "kind": "decisao",
+      "slug": "muro-segura-conversao",
+      "genero": "risco",
+      "texto": "O muro de cadastro pode estar cobrando o cadastro cedo demais, antes de a pessoa ver valor.",
+      "payload": {
+        "impacto": "Se for isso, a conversao nao melhora com ajuste de copy, e a decisao passa a ser mover o muro.",
+        "quem_resolve": "produto"
+      },
+      "_exige": "genero risco EXIGE payload.impacto. Risco sem impacto e desabafo."
+    },
+    {
+      "kind": "decisao",
+      "slug": "quem-aprova-numero-de-preco",
+      "genero": "pergunta",
+      "texto": "Numero sobre preco de medicamento passa por aprovacao antes de sair? De quem?",
+      "escala_para": ["Andrea Uchoa"],
+      "_exige": "genero pergunta EXIGE escala_para com pelo menos um destinatario NOMEADO. Pergunta sem destinatario nunca e respondida."
+    },
+    {
+      "kind": "decisao",
+      "slug": "conclusao-fluxo-mudou-de-base",
+      "genero": "nota_metodo",
+      "texto": "A conclusao de fluxo passou a contar so sessao que chegou na tela de acesso. Antes contava a busca tambem, e a serie anterior nao e comparavel.",
+      "payload": { "afeta_indicador": "conclusao-fluxo" },
+      "_exige": "genero nota_metodo EXIGE dizer qual indicador afeta. Definicao que muda sem trocar o identificador e a corrupcao real de uma serie."
+    },
+    {
+      "kind": "decisao",
+      "slug": "pfpb-depende-do-painel",
+      "genero": "dependencia",
+      "texto": "A trilha de Farmacia Popular depende da extracao do painel PFPB, que esta fora do nosso controle.",
+      "payload": { "prazo": "2026-09-20", "quem": "fonte publica do Ministerio da Saude" },
+      "_exige": "genero dependencia EXIGE prazo e quem."
+    },
+    {
+      "kind": "decisao",
+      "slug": "instrumentar-o-muro",
+      "genero": "proximo_passo",
+      "texto": "Instrumentar o muro de cadastro para separar quem ja tinha conta de quem chegou novo.",
+      "_exige": "genero proximo_passo nao exige nada alem do texto."
+    }
+  ],
+
+  "_itens": "Quatro kind validos: okr, decisao, roadmap_item e metrica_ref. O one page manda okr e decisao. metrica_ref e criado pelo renderizador ao congelar as leituras: voce nunca o escreve. roadmap_item pertence ao envelope de roadmap.",
+
+  "leituras": [
+    {
+      "slug": "conclusao-fluxo",
+      "nome": "Conclusao do fluxo de acesso",
+      "periodo": "2026-09-01",
+      "valor_num": 41.2,
+      "unidade": "%",
+      "categoria": "produto",
+      "sobe_e_bom": true,
+      "fonte": "manual",
+      "observacao": "Ruim e melhorando. O ganho vem de quem ja tinha conta.",
+      "definicao": "Sessoes que chegaram na tela de acesso e clicaram em uma forma, sobre o total que chegou nela."
+    },
+    {
+      "slug": "conclusao-fluxo",
+      "nome": "Conclusao do fluxo de acesso",
+      "periodo": "2026-08-25",
+      "valor_num": 36.8,
+      "unidade": "%",
+      "categoria": "produto",
+      "sobe_e_bom": true,
+      "fonte": "manual"
+    },
+    {
+      "slug": "tempo-ate-recomendacao",
+      "nome": "Tempo ate a primeira recomendacao",
+      "periodo": "2026-09-01",
+      "valor_num": 8.4,
+      "unidade": "s",
+      "categoria": "produto",
+      "sobe_e_bom": false,
+      "fonte": "manual",
+      "meta": { "regra": "abaixo_de", "valor": 10 },
+      "_meta": "Sai ao lado do valor atual, sob a data. Aceita rotulo proprio: numa curva de plano, 'esperado' diz mais que 'meta'. Ex.: { \"regra\": \"acima_de\", \"valor\": 144, \"rotulo\": \"meta 24/9:\" }. E a meta que faz a leitura dizer se esta bem ou mal sem ninguem lembrar o plano de cabeca."
+    }
+  ],
+
+  "_leituras": [
+    "A LEITURA E O REGISTRO. Nao existe catalogo a preencher antes: uma metrica passa a existir porque alguem gravou uma leitura dela. A identidade e o slug; unidade, direcao e definicao sao os ultimos valores informados na serie.",
+    "fonte manual e procedencia legitima: quem conduz o produto e fonte. O que a regra proibe e outra coisa: numero que ninguem disse, valor deduzido de outro, e estimativa apresentada como apuracao.",
+    "sobe_e_bom cruza com o sinal do delta para produzir direcao semantica. Voce nao calcula o delta: o script calcula.",
+    "meta e opcional, e pode ser valor ou regra (acima_de, abaixo_de).",
+    "observacao vira a ultima coluna da tabela. E onde mora a frase do tipo ruim e melhorando: julgamento ao lado do numero visivel, nunca no lugar dele."
+  ],
+
+  "leituras_existentes": ["cadastros-novos"],
+  "_leituras_existentes": "Slugs ja congelados em versoes anteriores. Servem para o marcador resolver sem reenviar a leitura."
+}

@@ -1,0 +1,9 @@
+<!-- Símbolo do Guia do Paciente. Extraído de
+     apps/web/guia_do_paciente/priv/static/images/home/logo-symbol.svg no repo,
+     que é a fonte de verdade. Cor trocada para currentColor: assim o mesmo
+     arquivo serve em lima sobre verde-escuro e em verde-escuro sobre branco. -->
+<svg viewBox="0 0 59.12 59.07" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Guia do Paciente">
+  <path d="M59.12 14.15V28.3H44.97C37.17 28.3 30.82 21.95 30.82 14.15V0H44.97C52.77 0 59.12 6.35 59.12 14.15Z" fill="currentColor"/>
+  <path d="M28.3 0V59.06H14.15C6.35 59.06 0 52.71 0 44.91V14.15C0 6.35 6.35 0 14.15 0H28.3Z" fill="currentColor"/>
+  <path d="M59.12 30.77V44.92C59.12 52.72 52.77 59.07 44.97 59.07H30.82V30.77H59.12Z" fill="currentColor"/>
+</svg>

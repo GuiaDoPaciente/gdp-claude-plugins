@@ -1,0 +1,136 @@
+/* Tema Guia do Paciente para o artefato de produto (one page e roadmap).
+   Fonte de verdade da paleta: @theme em apps/web/guia_do_paciente/assets/css/app.css.
+   Mesma origem de temas/release-notes.css, e os dois tem que continuar batendo.
+
+   Restricoes de acessibilidade que este tema respeita (auditoria 0007):
+   - lima sobre branco da 2,02:1 e reprova. Lima so sobre verde-escuro (5,11:1).
+   - laranja como texto da 3,14:1 e reprova. Ele nao aparece aqui: documento de
+     leitura nao tem CTA, e a cor de alerta e o ambar escurecido.
+   - verde-escuro sobre branco da 10,34:1 e passa folgado.
+   - cinza auxiliar #6b6b6b (5,33:1). Nunca #808080.
+
+   Os neutros puxam para o verde de proposito: regua, superficie e borda saem da
+   familia da marca, e nao de um cinza qualquer.
+
+   TODO token e declarado aqui, no :root sem condicao. Os blocos de tema abaixo so
+   redefinem: cor que existe unicamente dentro de um deles nao se aplica no estado
+   sem marcacao, que e o da maioria dos leitores. */
+
+:root {
+  color-scheme: light;
+
+  /* marca */
+  --verde:        #004b24;   /* autoridade: titulo, borda, superficie escura */
+  --lima:         #9fc418;   /* acento, e SO sobre verde-escuro */
+  --ambar:        #c58700;   /* alerta, como faixa e ponto, nunca como letra */
+
+  /* superficie e tinta */
+  --papel:        #ffffff;
+  --fundo:        #f7f7f5;   /* fundo de app do produto */
+  --superficie:   #ffffff;
+  --superficie-2: #f2f4f1;   /* neutro puxado para o verde */
+  --escura:       #004b24;   /* a unica superficie onde a lima aparece */
+  --tinta:        #004b24;
+  --texto:        #202020;
+  --apagado:      #6b6b6b;   /* piso de contraste, nao baixar */
+  --regua:        #dde3de;
+  --regua-forte:  #c3cfc6;
+
+  /* semantica, separada do acento: estado de entrega, nao identidade */
+  --bom:          #2f6b3f;
+  --atencao:      #8a5f00;   /* ambar escurecido para chegar a 4,5:1 em texto */
+  --grave:        #a33131;
+  --bom-fundo:    #e8f0e9;
+  --atencao-fundo:#f6eddb;
+  --grave-fundo:  #f6e6e6;
+
+  /* farol do roadmap do conselho. Aqui a cor e MARCA GRAFICA, nao letra: o piso
+     que vale e 3:1, e nao 4,5:1. Sao vivas de proposito, porque o farol e lido
+     de relance, e por isso nao reaproveitam --bom, --atencao e --grave, que sao
+     escurecidos para servir de texto.
+
+     Medidos sobre o branco da superficie: verde 3,30:1, laranja 3,56:1,
+     vermelho 4,83:1, cinza 3,04:1. O cinza e o mais claro que ainda passa, e e
+     de proposito que ele seja o mais apagado dos quatro: parado nao compete com
+     o que esta andando.
+
+     As quatro luminancias sao distintas entre si, e nao so as matizes: quem
+     confunde verde e vermelho ainda separa os pontos por claridade. */
+  --farol-verde:    #16a34a;
+  --farol-laranja:  #ea580c;
+  --farol-vermelho: #dc2626;
+  --farol-cinza:    #949494;
+
+  /* tipografia */
+  --fonte-corpo:    "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fonte-display:  "Playfair Display", Georgia, "Times New Roman", serif;
+  --fonte-mono:     ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* escala de espaco */
+  --e1: 0.25rem; --e2: 0.5rem;  --e3: 0.75rem; --e4: 1rem;
+  --e5: 1.5rem;  --e6: 2rem;    --e7: 3rem;    --e8: 4rem;
+
+  --raio: 3px;               /* quase reto: o template da marca tem raio zero */
+  --medida: 68ch;            /* largura da prosa */
+}
+
+/* Tema escuro por preferencia do sistema, que e o estado sem marcacao.
+   Guardado para que uma escolha explicita de claro vença um sistema escuro. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --papel:        #0b1a12;
+    --fundo:        #0b1a12;
+    --superficie:   #12241a;
+    --superficie-2: #172c20;
+    --escura:       #172c20;
+    --tinta:        #9fc418;
+    --texto:        #e8ede9;
+    --apagado:      #9aa89f;
+    --regua:        #254032;
+    --regua-forte:  #35553f;
+
+    --bom:          #7fc08c;
+    --atencao:      #e0a72e;
+    --grave:        #e88b8b;
+    --bom-fundo:    #14301d;
+    --atencao-fundo:#33280d;
+    --grave-fundo:  #331919;
+
+    /* Sobre o fundo escuro as mesmas matizes clareiam para manter os 3:1. */
+    --farol-verde:    #4ade80;
+    --farol-laranja:  #fb923c;
+    --farol-vermelho: #f87171;
+    --farol-cinza:    #6f7d74;
+  }
+}
+
+/* A mesma redefinicao para a escolha explicita, que vence nos dois sentidos. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --papel:        #0b1a12;
+  --fundo:        #0b1a12;
+  --superficie:   #12241a;
+  --superficie-2: #172c20;
+  --escura:       #172c20;
+  --tinta:        #9fc418;
+  --texto:        #e8ede9;
+  --apagado:      #9aa89f;
+  --regua:        #254032;
+  --regua-forte:  #35553f;
+
+  --bom:          #7fc08c;
+  --atencao:      #e0a72e;
+  --grave:        #e88b8b;
+  --bom-fundo:    #14301d;
+  --atencao-fundo:#33280d;
+  --grave-fundo:  #331919;
+
+  /* Sobre o fundo escuro as mesmas matizes clareiam para manter os 3:1. */
+  --farol-verde:    #4ade80;
+  --farol-laranja:  #fb923c;
+  --farol-vermelho: #f87171;
+  --farol-cinza:    #6f7d74;
+}
