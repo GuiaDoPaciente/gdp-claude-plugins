@@ -26,7 +26,14 @@
 
   /* superficie e tinta */
   --papel:        #ffffff;
-  --fundo:        #f7f7f5;   /* fundo de app do produto */
+  /* Branco puro, e nao o #f7f7f5 do app: o artefato de produto e documento de
+     leitura, nao tela de produto, e sobre branco os cards e as tabelas param de
+     flutuar num chao levemente esverdeado. A borda --regua continua sendo o que
+     separa superficie de fundo, e ela nao depende dessa diferenca de tom.
+
+     E por isso que este token DIVERGE de --fundo-app em temas/release-notes.css,
+     que continua no #f7f7f5. A divergencia e escolha; nao a reconcilie de volta. */
+  --fundo:        #ffffff;
   --superficie:   #ffffff;
   --superficie-2: #f2f4f1;   /* neutro puxado para o verde */
   --escura:       #004b24;   /* a unica superficie onde a lima aparece */

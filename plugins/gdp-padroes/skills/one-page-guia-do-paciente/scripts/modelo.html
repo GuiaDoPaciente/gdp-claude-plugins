@@ -13,7 +13,7 @@
 __ESTILO__
 </style>
 
-<main class="folha">
+<main class="folha" id="folha">
   <header class="topo">
     <span class="marca">
       __SIMBOLO__
@@ -25,6 +25,8 @@ __ESTILO__
         <select id="sel-versao">__OPCOES__</select>
       </span>
       <span>__PERIODO__</span>
+      <button type="button" class="largura" id="btn-largura" aria-pressed="false"
+              aria-controls="folha" title="Alterna entre a medida de leitura e a folha inteira">Largura total</button>
     </span>
   </header>
 
@@ -70,5 +72,35 @@ __ENVELOPES__
     if (sel) sel.addEventListener("change", function () { mostrar(sel.value, estado().alvo); });
 
     mostrar(estado().versao, "one-page");
+
+    /* Largura da folha. Botao de dois estados: o mesmo clique que abre e o que
+       fecha, porque com a folha aberta nao sobra margem em volta para clicar.
+
+       A escolha fica no navegador de quem le, e nao no documento: e preferencia
+       de leitura, nao conteudo de versao. localStorage falha em aba anonima e
+       em navegador que bloqueia dado de site, e ai a pagina abre na medida de
+       leitura, que e o padrao. Por isso todo acesso vai dentro de try. */
+    var folha = document.getElementById("folha");
+    var botao = document.getElementById("btn-largura");
+    var CHAVE = "gdp-largura";
+
+    function aplicar(larga, guardar) {
+      folha.classList.toggle("larga", larga);
+      botao.setAttribute("aria-pressed", larga ? "true" : "false");
+      botao.textContent = larga ? "Largura de leitura" : "Largura total";
+      if (guardar) {
+        try { localStorage.setItem(CHAVE, larga ? "larga" : "leitura"); } catch (e) {}
+      }
+    }
+
+    if (botao && folha) {
+      var guardado = null;
+      try { guardado = localStorage.getItem(CHAVE); } catch (e) {}
+      aplicar(guardado === "larga", false);
+
+      botao.addEventListener("click", function () {
+        aplicar(!folha.classList.contains("larga"), true);
+      });
+    }
   })();
 </script>

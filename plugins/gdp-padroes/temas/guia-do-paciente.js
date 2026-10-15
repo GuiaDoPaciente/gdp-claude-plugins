@@ -10,20 +10,28 @@
 module.exports = {
   autor: 'Guia do Paciente',
 
-  // Paleta de produto, do @theme do repositório. Deck de marca não usa este tema:
+  // Paleta de produto. Deck de marca não usa este tema:
   // usa skills/deck-guia-do-paciente/scripts/gerar_deck.py, no KV do brand book.
-  // Lima e laranja NÃO servem como texto sobre fundo claro (2,02:1 e 3,14:1).
-  // Aqui eles entram só como preenchimento de forma, nunca como cor de letra.
-  acentos: ['004B24', '9FC418', 'C58700'],
+  // Paleta vigente, do @theme do repositório (ADR 0035, identidade v6). O navy
+  // 14152A do PPT institucional deixou de ser legado: agora é oficial, no papel
+  // de superficie escura. O roxo 7030A0 segue fora da paleta.
+  // Estes sao acentos EXPRESSIVOS: preenchimento de forma e fundo, nunca cor de
+  // letra. Lima (1,86:1), laranja (2,83:1) e amarelo (1,67:1) reprovam AA como
+  // texto em fundo claro; para texto use as variantes -ink em `neutros`.
+  acentos: ['14152A', '2F62AC', 'F8B637', 'DB7C26', 'C33026', 'A1C518', '004B24'],
 
   fontes: { titulo: 'Inter Tight', corpo: 'Inter Tight' },
 
   neutros: {
-    INK: '004B24',    // verde-escuro é a cor de autoridade
-    TXT: '202020',    // neutro de UI do produto
+    INK: '004B24',    // verde-escuro segue sendo a cor de autoridade
+    TXT: '14152A',    // navy oficial como neutro de texto (16,73:1)
     MUT: '6B6B6B',    // piso de contraste, nunca 808080
     PAPER: 'FFFFFF',
-    PAPER3: 'F7F7F5'  // fundo de app
+    PAPER3: 'F7F7F5', // fundo de app
+    // Variantes -ink: a cor da marca quando precisa virar letra em fundo claro.
+    LIME_INK: '647A0F',
+    AMBER_INK: '9A6705',
+    ORANGE_INK: 'A95F1C'
   },
 
   // O símbolo em vetor está em assets/logo-simbolo.svg. O motor do deck aceita

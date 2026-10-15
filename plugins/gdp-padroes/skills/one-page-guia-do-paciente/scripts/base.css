@@ -21,6 +21,16 @@ body {
 
 .folha { max-width: 62rem; margin: 0 auto; padding: var(--e6) var(--e5) var(--e8); }
 
+/* Folha inteira, ligada pelo botao do cabecalho. O que ganha com ela e a GRADE:
+   o roadmap detalhado tem treze colunas e rola de lado dentro da .rolagem, e em
+   tela larga a folha aberta mostra o trimestre inteiro de uma vez.
+
+   O que NAO ganha e o texto. Paragrafo de dois mil pixels e ilegivel, entao os
+   blocos de prosa continuam com medida propria aqui embaixo: abrir a folha abre
+   a tabela, nao a linha de texto. */
+.folha.larga { max-width: none; }
+.folha.larga .prosa-larga { max-width: 96ch; }
+
 /* --------------------------------------------------------------------------
    cabecalho
    -------------------------------------------------------------------------- */
@@ -123,6 +133,12 @@ h3:first-child { margin-top: 0; }
   .prosa-duas > h3 { column-span: all; }
   .prosa-duas p { break-inside: avoid; }
   .prosa-duas p:last-child { margin-bottom: 0; }
+
+  /* Com a folha aberta, DUAS colunas viram duas colunas gigantes, que e o mesmo
+     problema da coluna unica larga. Aqui se declara a largura da coluna e nao a
+     quantidade: o navegador cabe quantas couberem, e a medida fica a mesma em
+     qualquer monitor. */
+  .folha.larga .prosa-duas { columns: 30rem; }
 }
 
 /* O insight e a tese da versao, e a unica coisa na pagina em display serif.
@@ -169,6 +185,8 @@ h3:first-child { margin-top: 0; }
    riscado. Apagar a linha esconde o que costuma ser o dado do trimestre. */
 .objetivo.abandonado .enunciado { text-decoration: line-through; text-decoration-thickness: 1px; }
 .objetivo.abandonado .valor { color: var(--apagado); }
+/* A situacao fica sob o enunciado: o destaque diz quanto, ela diz o que. */
+.objetivo .situacao { display: block; margin-top: var(--e2); font-size: 0.8125rem; color: var(--apagado); }
 .objetivo .nota { display: block; margin-top: var(--e2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--apagado); }
 
 /* --------------------------------------------------------------------------
@@ -179,6 +197,10 @@ h3:first-child { margin-top: 0; }
 .rolagem { overflow-x: auto; border: 1px solid var(--regua); border-radius: var(--raio); background: var(--superficie); }
 
 .grade { border-collapse: collapse; width: 100%; min-width: 44rem; }
+/* Layout fixo: a coluna de faixa tem largura propria e as de tempo dividem o
+   resto em partes iguais, tenham texto ou nao. */
+.grade-fixa { table-layout: fixed; }
+.grade-fixa col.col-faixa { width: 12rem; }
 .grade th, .grade td { border-right: 1px solid var(--regua); border-bottom: 1px solid var(--regua); padding: var(--e3); vertical-align: top; text-align: left; }
 .grade th:last-child, .grade td:last-child { border-right: 0; }
 .grade tr:last-child td { border-bottom: 0; }
@@ -234,6 +256,11 @@ h3:first-child { margin-top: 0; }
 .estacionamento { display: grid; gap: var(--e3); list-style: none; margin: 0; padding: 0; }
 .estacionamento li { display: flex; gap: var(--e3); align-items: baseline; font-size: 0.9375rem; }
 .parado-corpo { display: grid; gap: var(--e1); }
+/* As etiquetas empilham: tipo em cima, prioridade embaixo. */
+.etiquetas { flex: none; display: grid; gap: var(--e1); justify-items: start; }
+.estacionamento li.divisa { border-top: 1px solid var(--regua); padding-top: var(--e3); }
+/* Priorizado se distingue por borda e peso, nao so por cor. */
+.tipo.priorizar { color: var(--tinta); border-color: var(--tinta); font-weight: 600; }
 .parado-corpo b { font-weight: 600; color: var(--tinta); }
 .parado-desc { color: var(--texto); font-size: 0.875rem; }
 .tipo {
@@ -316,6 +343,14 @@ td.slide-num { font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: va
 .farol-laranja  { background: var(--farol-laranja); }
 .farol-vermelho { background: var(--farol-vermelho); }
 .farol-cinza    { background: var(--farol-cinza); }
+
+/* Forma por nivel, para o farol se ler sem cor: circulo cheio no prazo,
+   triangulo em atencao, losango em risco, circulo vazado parado. */
+.farol-laranja  { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 0.85rem; }
+.farol-vermelho { border-radius: 1px; transform: rotate(45deg) scale(0.82); }
+.farol-cinza    { background: transparent; box-shadow: inset 0 0 0 2px var(--farol-cinza); }
+.farol { display: inline-flex; align-items: center; gap: var(--e2); }
+.farol-texto { font-size: 0.8125rem; color: var(--texto); }
 
 .legenda-faroeis { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); }
 .legenda-farol { display: inline-flex; align-items: center; gap: var(--e2); }
@@ -406,6 +441,30 @@ td.slide-num { font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: va
 }
 .versoes select:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 
+/* Botao de largura. Ele mora no cabecalho, ao lado do seletor de versao, porque
+   e controle de leitura e nao conteudo do documento, e usa a mesma casca do
+   seletor para nao virar um terceiro vocabulario de controle na mesma linha.
+
+   E um botao de dois estados, e nao dois botoes: quem abriu a folha volta pelo
+   mesmo lugar onde clicou. aria-pressed e o que diz isso a quem le por leitor de
+   tela, e o rotulo troca junto para quem le pela tela. */
+.largura {
+  appearance: none;
+  font: inherit; font-size: 0.8125rem;
+  padding: var(--e1) var(--e2);
+  background: var(--superficie); color: var(--texto);
+  border: 1px solid var(--regua-forte); border-radius: var(--raio);
+  cursor: pointer; white-space: nowrap;
+}
+.largura:hover { border-color: var(--tinta); color: var(--tinta); }
+.largura:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+/* Ligado NAO depende so da cor: o rotulo ja mudou de palavra antes de mudar de
+   tinta, e o fundo preenchido e a segunda forma. */
+.largura[aria-pressed="true"] {
+  background: var(--superficie-2); color: var(--tinta); border-color: var(--tinta);
+  font-weight: 600;
+}
+
 .aviso-versao {
   display: flex; gap: var(--e3); align-items: baseline;
   background: var(--atencao-fundo); color: var(--texto);
@@ -426,9 +485,13 @@ td.slide-num { font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: va
 }
 
 @media print {
-  .abas, .versoes { display: none; }
+  .abas, .versoes, .largura { display: none; }
   body { background: #fff; }
   /* Na folha impressa a coluna e mais estreita que na tela, e duas colunas ali
      devolvem a medida ilegivel que o ajuste de tela existia para evitar. */
   .prosa-duas { columns: auto; }
+  /* A largura da folha impressa e a do papel. Quem tinha aberto a folha na tela
+     nao leva isso para a impressora, onde nao ha o que abrir. */
+  .folha.larga { max-width: 62rem; }
+  .folha.larga .prosa-duas { columns: auto; }
 }

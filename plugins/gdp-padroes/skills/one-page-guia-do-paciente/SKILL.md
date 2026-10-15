@@ -51,6 +51,11 @@ não só identificadores.
   Cada versão de one page congela a cópia do roadmap e do conselho que projetou.
 - Na republicação, recupere a URL com `action:"list"` e passe em `url`. Publicar sem
   `url` cria um artifact novo e quebra o link que já circulou.
+- **Origem.** Quando `RUMBO_ONEPAGE_TOKEN_PRODUCTOPS` existir no ambiente, a casa tem
+  origem no ProductOps (`RUMBO_ORIGEM=productops`): é lá que a estratégia do Guia é
+  publicada e lida (binding `estrategia-guia-do-paciente`), e a cascata que o one page
+  cita vem de lá. Lá a casa é `guiadopaciente` e o squad é `guia`. O one page segue no
+  artifact por enquanto. Sem a chave, nada muda.
 
 ## DESVIOS
 
@@ -67,11 +72,29 @@ não só identificadores.
   que aquela trilha não mudou: o one page aponta a mesma versão de novo. Confira o HTML
   antes de publicar, e prefira conferir **renderizado**, não lido: uma captura headless
   do arquivo pega o que o HTML não mostra.
-- **Rascunho não é versão.** Enquanto se refina, renderize **sem `--anterior`**: a
-  trilha fica em v1 e o artifact é republicado por cima. Só ao promover é que se extrai
-  o bloco `<script id="gdp-envelopes">` do artifact para `anterior.json`, e aí o
-  contador anda. Sem essa regra, uma tarde de ajustes vira uma cadeia de v2, v3 e v4 que
-  não são versões de nada, e versão publicada é imutável.
+- **Rascunho é UMA VERSÃO NOVA no mesmo documento.** Regra do Juliano, registrada em
+  11/09/2026 depois de duas tentativas erradas. Rascunho da semana significa: extrair o
+  bloco `<script id="gdp-envelopes">` do artifact para `anterior.json`, renderizar
+  **com `--anterior`**, e publicar **na URL de sempre**. O seletor de versão passa a
+  oferecer v1 e v2, a v1 continua lá, imutável, e a v2 é o rascunho que se discute.
+
+  **Nunca renderize sem `--anterior` num documento que já tem versão publicada.** Sem
+  ele o script trata a publicação como primeira versão: a página volta a ter uma versão
+  só, e a v1 é recarimbada com a data de hoje. Foi assim que a v1 de 07/09 apareceu
+  datada de 11/09 e o conteúdo dela saiu do ar.
+
+  **E nunca publique o rascunho como artifact separado.** Rascunho em outra URL não é
+  rascunho do documento: é um segundo documento que ninguém vai olhar de novo, e o
+  histórico de versões existe justamente para não precisar dele.
+
+  Promover, aqui, é só o ato de dizer que a versão está boa. Ela já está publicada como
+  versão desde o primeiro render, e o que muda depois da aprovação é o compartilhamento,
+  não o arquivo.
+
+- **Correção de versão publicada não anda o contador.** Pedido de ajuste numa versão que
+  já está no ar, como trocar um título ou acrescentar uma linha, se resolve renderizando
+  com o `anterior.json` de quando aquela versão foi publicada, para o carimbo de data
+  dela não mudar. O contador anda quando o ciclo anda, não quando o texto é corrigido.
 - **O corpo carrega o que foi pedido, e nada além.** Seção que você achou que ficaria
   boa é seção que alguém vai mandar tirar. Se falta contexto, pergunte; não invente
   narrativa para preencher a página.

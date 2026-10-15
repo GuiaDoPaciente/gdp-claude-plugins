@@ -1,43 +1,564 @@
 {
-  "ultima_leitura_linear": "2026-09-07T00:00:00Z",
+  "ultima_leitura_linear": "2026-10-15T00:00:00Z",
   "_nota": "Entrega aqui e o MILESTONE do Linear, nao o project: os projects do workspace (MVP Buscador, Segunda Onda) sao grossos demais para virar celula. O Linear e complemento: confiavel no que ja ficou pronto, sem visao confiavel de plano futuro. Faixa que nao aparece no Linear nao e faixa inexistente.",
   "projetos": {
-    "ms:preco": { "slug": "preco-vtex-e-ux", "faixa": "preco", "motivo": "Frente de preco do trimestre, ligada ao objetivo de preco medio nas cinco maiores redes.", "decidido_em": "2026-09-07" },
-    "ms:sus-alto-custo": { "slug": "alta-c-base-e-card", "faixa": "alta-complexidade", "motivo": "Caminho critico do lancamento de setembro.", "decidido_em": "2026-09-07" },
-    "ms:buscador-medicamentos": { "slug": "buscador-geocoding", "faixa": "buscador", "motivo": "Milestone guarda-chuva do buscador. O alvo de 27/03 e do plano original do MVP e nao foi reajustado no Linear, o que confirma que o Linear nao serve de fonte para plano.", "decidido_em": "2026-09-07" },
-    "ms:canal-sus-ubs": { "slug": "buscador-enriquecimento-set", "faixa": "buscador", "motivo": "O que resta e enriquecimento de UBS para alem de SP, que e trabalho de buscador.", "decidido_em": "2026-09-07" },
-    "ms:canal-pbm": { "slug": "parcerias-industria-operadores", "faixa": "parcerias", "motivo": "O que falta no canal PBM depende de integracao com operadores, nao de desenvolvimento.", "decidido_em": "2026-09-07" },
-    "ms:canal-varejo": { "slug": "preco-crawler-externo", "faixa": "preco", "motivo": "Canal de varejo e a frente de preco.", "decidido_em": "2026-09-07" },
-    "ms:compliance": { "faixa": null, "motivo": "Fora. Fechou em maio, a 95%, e nao teve movimento na janela. Entra de volta se reabrir.", "decidido_em": "2026-09-07" },
-    "ms:canal-farmacia-popular": { "faixa": null, "motivo": "Fora. Concluido no MVP de julho. O que sobrou virou a ocorrencia GUI-244, anexada a celula de geocoding.", "decidido_em": "2026-09-07" },
-    "ms:canal-psp": { "faixa": null, "motivo": "Fora. Concluido no MVP de julho.", "decidido_em": "2026-09-07" },
-    "ms:canal-sus-alta-c": { "faixa": null, "motivo": "Fora. Concluido no MVP de julho. A evolucao virou a faixa alta-complexidade.", "decidido_em": "2026-09-07" },
-    "ms:canal-operadora": { "faixa": null, "motivo": "Fora. Concluido no MVP de julho.", "decidido_em": "2026-09-07" },
-    "ms:alpha": { "faixa": null, "motivo": "Fora. Marco de processo, ja fechado, sem leitura para o roadmap do trimestre.", "decidido_em": "2026-09-07" },
-    "proj:go-to-market": { "slug": "go-to-market", "faixa": "outros", "motivo": "Tem movimento e alvo em 01/11, e nao se liga a nenhum dos cinco objetivos do trimestre.", "decidido_em": "2026-09-07" },
-    "proj:parcerias": { "slug": "parcerias-orion", "faixa": "parcerias", "motivo": "Projeto de parcerias, liderado pela Andrea Uchoa.", "decidido_em": "2026-09-07" },
-    "proj:marca": { "faixa": null, "motivo": "Fora. Sem movimento desde marco, alvo de abril vencido e nao reajustado. Trabalho de marca corre fora do Linear.", "decidido_em": "2026-09-07" }
+    "ms:preco": {
+      "slug": "preco-vtex-e-ux",
+      "faixa": "preco",
+      "motivo": "Frente de preco do trimestre, ligada ao objetivo de preco medio nas cinco maiores redes.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:sus-alto-custo": {
+      "slug": "alta-c-base-e-card",
+      "faixa": "alta-complexidade",
+      "motivo": "Caminho critico do lancamento de setembro.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:buscador-medicamentos": {
+      "slug": "buscador-geocoding",
+      "faixa": "buscador",
+      "motivo": "Milestone guarda-chuva do buscador. O alvo de 27/03 e do plano original do MVP e nao foi reajustado no Linear, o que confirma que o Linear nao serve de fonte para plano.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-sus-ubs": {
+      "slug": "buscador-enriquecimento-set",
+      "faixa": "buscador",
+      "motivo": "O que resta e enriquecimento de UBS para alem de SP, que e trabalho de buscador.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-pbm": {
+      "slug": "parcerias-industria-operadores",
+      "faixa": "parcerias",
+      "motivo": "O que falta no canal PBM depende de integracao com operadores, nao de desenvolvimento.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-varejo": {
+      "slug": "preco-crawler-externo",
+      "faixa": "preco",
+      "motivo": "Canal de varejo e a frente de preco.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:compliance": {
+      "faixa": null,
+      "motivo": "Fora. Fechou em maio, a 95%, e nao teve movimento na janela. Entra de volta se reabrir.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-farmacia-popular": {
+      "faixa": null,
+      "motivo": "Fora. Concluido no MVP de julho. O que sobrou virou a ocorrencia GUI-244, anexada a celula de geocoding.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-psp": {
+      "faixa": null,
+      "motivo": "Fora. Concluido no MVP de julho.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-sus-alta-c": {
+      "faixa": null,
+      "motivo": "Fora. Concluido no MVP de julho. A evolucao virou a faixa alta-complexidade.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:canal-operadora": {
+      "faixa": null,
+      "motivo": "Fora. Concluido no MVP de julho.",
+      "decidido_em": "2026-09-07"
+    },
+    "ms:alpha": {
+      "faixa": null,
+      "motivo": "Fora. Marco de processo, ja fechado, sem leitura para o roadmap do trimestre.",
+      "decidido_em": "2026-09-07"
+    },
+    "proj:go-to-market": {
+      "slug": "go-to-market",
+      "faixa": "outros",
+      "motivo": "Tem movimento e alvo em 01/11, e nao se liga a nenhum dos cinco objetivos do trimestre.",
+      "decidido_em": "2026-09-07"
+    },
+    "proj:parcerias": {
+      "slug": "parcerias-orion",
+      "faixa": "parcerias",
+      "motivo": "Projeto de parcerias, liderado pela Andrea Uchoa.",
+      "decidido_em": "2026-09-07"
+    },
+    "proj:marca": {
+      "faixa": null,
+      "motivo": "Fora. Sem movimento desde marco, alvo de abril vencido e nao reajustado. Trabalho de marca corre fora do Linear.",
+      "decidido_em": "2026-09-07"
+    },
+    "park:pagina-industria": {
+      "slug": "park-pagina-industria",
+      "faixa": "outros",
+      "motivo": "Estacionado. Rentabilizacao com a industria, dependente do modelo de proposta comercial.",
+      "decidido_em": "2026-09-11"
+    },
+    "proj:v1-alto-custo-preco": {
+      "faixa": null,
+      "motivo": "Fora. Projeto do lançamento de setembro, concluído; pertence ao roadmap do Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "proj:v09-buscador": {
+      "faixa": null,
+      "motivo": "Fora. Projeto do MVP e do lançamento, concluído; pertence ao roadmap do Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "P-GUI-8": {
+      "slug": "ac-mg-rj-df-ia",
+      "faixa": "alto-custo",
+      "motivo": "Objetivo de alto custo do Q4: 28 bases auditadas e na arquitetura do Guia.",
+      "decidido_em": "2026-10-02"
+    },
+    "P-GUI-7": {
+      "faixa": "iara",
+      "motivo": "Objetivo de Iara do Q4. Sem issue ainda; pausado em outubro.",
+      "decidido_em": "2026-10-02"
+    },
+    "P-GUI-10": {
+      "slug": "nn-pagina-produto",
+      "faixa": "novos-negocios",
+      "motivo": "Roadmap de novos negócios, só com as quinzenas de outubro.",
+      "decidido_em": "2026-10-02"
+    },
+    "P-GUI-11": {
+      "faixa": "outros",
+      "motivo": "Melhorias de buscador, segurança, arquitetura e cloud: fora de OKR, faixa outros.",
+      "decidido_em": "2026-10-02"
+    }
   },
   "issues": {
-    "GUI-240": { "destino": "anexada", "faixa": "alta-complexidade", "motivo": "Saiu na janela e fecha o refinamento de PCDTs." },
-    "GUI-241": { "destino": "anexada", "faixa": "alta-complexidade", "motivo": "Urgent aberta, trava a base do card." },
-    "GUI-242": { "destino": "anexada", "faixa": "alta-complexidade", "motivo": "Carga de protocolos e locais em producao." },
-    "GUI-236": { "destino": "anexada", "faixa": "alta-complexidade", "motivo": "High e bloqueada, e o prototipo do card." },
-    "GUI-254": { "destino": "anexada", "faixa": "alta-complexidade", "motivo": "Qualidade da extracao de documentos e exames." },
-    "GUI-238": { "destino": "anexada", "faixa": "buscador", "motivo": "Urgent aberta no enriquecimento de farmacias." },
-    "GUI-244": { "destino": "anexada", "faixa": "buscador", "motivo": "Dependencia externa: o governo mudou a fonte da lista de farmacias." },
-    "GUI-201": { "destino": "anexada", "faixa": "buscador", "motivo": "Saiu na janela." },
-    "GUI-209": { "destino": "anexada", "faixa": "buscador", "motivo": "Saiu na janela." },
-    "GUI-143": { "destino": "anexada", "faixa": "preco", "motivo": "High aberta na expansao VTEX." },
-    "GUI-237": { "destino": "anexada", "faixa": "preco", "motivo": "Saiu na janela." },
-    "GUI-248": { "destino": "anexada", "faixa": "preco", "motivo": "Saiu na janela." },
-    "GUI-249": { "destino": "anexada", "faixa": "preco", "motivo": "Saiu na janela." },
-    "GUI-257": { "destino": "anexada", "faixa": "acessibilidade", "motivo": "Busca por voz, aberta em 04/09." },
-    "GUI-258": { "destino": "anexada", "faixa": "acessibilidade", "motivo": "Orcamento de software de acessibilidade." },
-    "GUI-170": { "destino": "anexada", "faixa": "outros", "motivo": "High aberta, e trabalho financeiro sem ligacao com objetivo de produto." },
-    "GUI-227": { "destino": "ignorada", "motivo": "Discussao fechada de exibicao de dose. Nao muda celula de roadmap." },
-    "GUI-228": { "destino": "ignorada", "motivo": "Curadoria de PCDTs MVP, ja coberta pela celula de curadoria." },
-    "GUI-231": { "destino": "ignorada", "motivo": "Ajuste de analytics, infraestrutura de medicao." },
-    "GUI-252": { "destino": "ignorada", "motivo": "Defeito sem reproducao confirmada. Volta se subir de prioridade." }
+    "GUI-240": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Saiu na janela e fecha o refinamento de PCDTs."
+    },
+    "GUI-241": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent aberta, trava a base do card."
+    },
+    "GUI-242": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Carga de protocolos e locais em producao."
+    },
+    "GUI-236": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "High e bloqueada, e o prototipo do card."
+    },
+    "GUI-254": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Qualidade da extracao de documentos e exames."
+    },
+    "GUI-238": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Urgent aberta no enriquecimento de farmacias."
+    },
+    "GUI-244": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Nova coleta da lista do Farmácia Popular, em revisão.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-201": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Saiu na janela."
+    },
+    "GUI-209": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Saiu na janela."
+    },
+    "GUI-143": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "High aberta na expansao VTEX."
+    },
+    "GUI-237": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "Saiu na janela."
+    },
+    "GUI-248": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "Saiu na janela."
+    },
+    "GUI-249": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "Saiu na janela."
+    },
+    "GUI-257": {
+      "destino": "anexada",
+      "faixa": "acessibilidade",
+      "motivo": "Busca por voz, aberta em 04/09."
+    },
+    "GUI-258": {
+      "destino": "anexada",
+      "faixa": "acessibilidade",
+      "motivo": "Orcamento de software de acessibilidade."
+    },
+    "GUI-170": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "High aberta, e trabalho financeiro sem ligacao com objetivo de produto."
+    },
+    "GUI-227": {
+      "destino": "ignorada",
+      "motivo": "Discussao fechada de exibicao de dose. Nao muda celula de roadmap."
+    },
+    "GUI-228": {
+      "destino": "ignorada",
+      "motivo": "Curadoria de PCDTs MVP, ja coberta pela celula de curadoria."
+    },
+    "GUI-231": {
+      "destino": "ignorada",
+      "motivo": "Ajuste de analytics, infraestrutura de medicao."
+    },
+    "GUI-252": {
+      "destino": "ignorada",
+      "motivo": "Defeito sem reproducao confirmada. Volta se subir de prioridade."
+    },
+    "GUI-261": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent aberta. A apresentacao do medicamento nao bate com a base, e e o risco do card.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-262": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent aberta. Refinamento do card de Alto Custo depois da primeira versao em producao.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-263": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "High aberta. Renomear as formas de acesso, que e a decisao de nomenclatura da semana.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-264": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "High aberta. A extracao ja roda diaria e a importacao no guia ainda e manual.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-265": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "High aberta. Refinamento do card de preco antes do lancamento.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-259": {
+      "destino": "anexada",
+      "faixa": "preco",
+      "motivo": "Faltam Sao Joao e Araujo no crawler, e elas fecham as dez redes.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-256": {
+      "destino": "anexada",
+      "faixa": "acessibilidade",
+      "motivo": "UX em celulares antigos, que e o perfil de dispositivo que a Juliana sinalizou.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-260": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Processamento de kits no Orion, aberto e em andamento.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-188": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Saiu na janela, na mesma carga do Orion.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-250": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Bloqueada. A pagina institucional ja tinha celula, e o bloqueio e informacao dela.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-243": {
+      "destino": "anexada",
+      "faixa": "novos-negocios",
+      "motivo": "É a página de produto da 1a quinzena de outubro. Saiu do estacionamento.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-251": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Voltou a triagem: a revisao de paleta entrou no roadmap em 11/09, por decisao de quem conduz o produto.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-247": {
+      "destino": "ignorada",
+      "motivo": "Sem projeto no Linear e sem ligacao com objetivo do trimestre. Qualidade de PBM e PSP de Lilly e GSK entra quando virar frente.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-51": {
+      "destino": "ignorada",
+      "motivo": "Cancelada em 11/09. Enriquecimento de farmacias de varejo saiu do escopo.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-266": {
+      "destino": "ignorada",
+      "motivo": "Versao web dos cards, Medium sem data. Entra quando ganhar prioridade.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-184": {
+      "destino": "ignorada",
+      "motivo": "PenTest em Low, sem data. Infraestrutura de rotina.",
+      "decidido_em": "2026-09-11"
+    },
+    "GUI-273": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent em andamento. Link do protocolo na importacao, na celula de links de origem.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-270": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent em andamento. Locais de dispensacao, celula so do corte detalhado.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-281": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Urgent em andamento. CID estadual, que e a decisao registrada no one page.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-275": {
+      "destino": "anexada",
+      "faixa": "alto-custo",
+      "motivo": "Prompt a 95% é a condição para rodar as 28 bases.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-280": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "High aberta. Revalidar analytics de alto custo, so no detalhado.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-272": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Fechou na janela. Curadoria da Vera.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-274": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Fechou na janela. Curadoria da Vera.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-278": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Fechou na janela. Curadoria da Vera.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-283": {
+      "destino": "anexada",
+      "faixa": "alta-complexidade",
+      "motivo": "Fechou na janela. Curadoria da Vera.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-282": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Em revisao. FAQ, na celula que ja existia.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-268": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Urgent em revisao. FUP de PBM e PSP, so no detalhado. A faixa de parcerias nao existe neste roadmap.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-271": {
+      "destino": "anexada",
+      "faixa": "buscador",
+      "motivo": "Fechou na janela. Melhorias de UX no PSP, so no detalhado.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-279": {
+      "destino": "ignorada",
+      "motivo": "Atualizacao da carga DataPharm nao e pre-requisito do lancamento, confirmado pelo Juliano em 18/09.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-276": {
+      "destino": "ignorada",
+      "motivo": "Gravar andamento dos protocolos do paciente: pos-lancamento. Fica fora do roadmap, e o estacionamento nao foi mexido por decisao do Juliano.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-277": {
+      "destino": "ignorada",
+      "motivo": "Gravar historico de busca: pos-lancamento, Low. Mesmo motivo.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-267": {
+      "destino": "anexada",
+      "motivo": "Ambiente de dev na Azure, parte das otimizações de cloud.",
+      "decidido_em": "2026-10-15",
+      "faixa": "arquitetura-tech"
+    },
+    "GUI-269": {
+      "destino": "ignorada",
+      "motivo": "Melhorar algoritmo de busca: Medium sem data, sem ligacao com objetivo do trimestre.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-126": {
+      "destino": "ignorada",
+      "motivo": "Login social Facebook: Low, antigo, sem data.",
+      "decidido_em": "2026-09-18"
+    },
+    "GUI-288": {
+      "destino": "anexada",
+      "faixa": "alto-custo",
+      "motivo": "MG no extrator, bloqueada, trava a rodada de MG, RJ e DF.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-217": {
+      "destino": "anexada",
+      "faixa": "outros",
+      "motivo": "Monitoramento de aplicação, entregue em 02/10.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-207": {
+      "destino": "ignorada",
+      "motivo": "Backlog de Melhorias Buscador sem data; entra quando for puxado.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-235": {
+      "destino": "ignorada",
+      "motivo": "Discussão futura, sem data.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-298": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-289": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-301": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-296": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-300": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-285": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-290": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-287": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-291": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-297": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-293": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-284": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-295": {
+      "destino": "ignorada",
+      "motivo": "Fechada no lançamento de setembro (V0.9 ou V1); pertence ao Q3.",
+      "decidido_em": "2026-10-02"
+    },
+    "GUI-313": {
+      "destino": "anexada",
+      "motivo": "Crawler do RJ, parte de MG, RJ e DF extraídos.",
+      "decidido_em": "2026-10-15",
+      "faixa": "alto-custo-curadoria"
+    },
+    "GUI-317": {
+      "destino": "anexada",
+      "motivo": "Ajuste do protocolo de DF, parte de MG, RJ e DF extraídos.",
+      "decidido_em": "2026-10-15",
+      "faixa": "alto-custo-curadoria"
+    },
+    "GUI-314": {
+      "destino": "anexada",
+      "motivo": "+4 estados no extrator, célula da 2a quinzena de outubro.",
+      "decidido_em": "2026-10-15",
+      "faixa": "alto-custo-curadoria"
+    },
+    "GUI-315": {
+      "destino": "anexada",
+      "motivo": "Continuação das melhorias de preço varejo.",
+      "decidido_em": "2026-10-15",
+      "faixa": "melhorias-buscador"
+    },
+    "GUI-316": {
+      "destino": "anexada",
+      "motivo": "Nova coleta do Farmácia Popular.",
+      "decidido_em": "2026-10-15",
+      "faixa": "melhorias-buscador"
+    },
+    "GUI-310": {
+      "destino": "anexada",
+      "motivo": "Servidores para escala, parte das otimizações de cloud na Azure.",
+      "decidido_em": "2026-10-15",
+      "faixa": "arquitetura-tech"
+    },
+    "GUI-311": {
+      "destino": "ignorada",
+      "motivo": "Buscador indexável para SEO. Manutenção do buscador, sem célula no trimestre.",
+      "decidido_em": "2026-10-15"
+    },
+    "GUI-307": {
+      "destino": "ignorada",
+      "motivo": "Ajuste do Handtalk. Manutenção.",
+      "decidido_em": "2026-10-15"
+    },
+    "GUI-305": {
+      "destino": "ignorada",
+      "motivo": "Análise do update da base DataPharm. Manutenção.",
+      "decidido_em": "2026-10-15"
+    },
+    "GUI-304": {
+      "destino": "ignorada",
+      "motivo": "Caso Mirena no SUS UBS, bloqueado. Ocorrência pontual, sem célula.",
+      "decidido_em": "2026-10-15"
+    }
   }
 }

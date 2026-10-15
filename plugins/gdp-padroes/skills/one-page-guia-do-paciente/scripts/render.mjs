@@ -79,6 +79,16 @@ const novoRoadmap = ler(opts.roadmap);
 const novoConselho = ler(opts.conselho);
 const anterior = ler(opts.anterior) ?? {};
 
+/* Terceiro estado, entre "nao subiu" e "e versao": o RASCUNHO.
+   Ele sobe na URL de sempre e aparece no seletor, mas nao consome numero de
+   versao e nao entra na cadeia gravada. Existe porque os dois estados antigos
+   nao davam conta do unico fluxo que a semana pede: mostrar o texto da semana
+   para quem vai revisar, sem congelar nada, e sem tocar no que ja foi publicado.
+
+   A regra que ele nao pode quebrar: a versao publicada continua intacta e
+   selecionavel. Rascunho que apaga versao publicada foi o incidente de 11/09. */
+const rascunho = opts.rascunho === true || opts.rascunho === "true";
+
 // ---------------------------------------------------------------------------
 // texto
 // ---------------------------------------------------------------------------
@@ -88,7 +98,7 @@ const esc = (s) =>
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const nada = "nao informado";
+const nada = "não informado";
 
 function num(v, casas = 1) {
   if (v == null || v === "" || Number.isNaN(Number(v))) return nada;
@@ -162,6 +172,22 @@ function serieDeLeituras(envelope, historicoOnePage) {
   }
   for (const [, lista] of porSlug)
     lista.sort((a, b) => String(b.periodo).localeCompare(String(a.periodo)));
+
+  /* A serie herda das versoes anteriores, e por isso um indicador nunca saia da
+     tabela: na virada de trimestre, os do objetivo encerrado seguiam aparecendo
+     parados. `meta.indicadores` declara quais continuam nesta versao. Ausente,
+     tudo continua, que e o comportamento das versoes ja publicadas. */
+  /* `meta.leituras_ignoradas` tira da serie desta versao uma leitura congelada
+     numa versao anterior, por slug e periodo, sem alterar a versao que a gravou.
+     Serve para quando a comparacao certa e com outra leitura da serie. */
+  for (const { slug, periodo } of envelope.meta?.leituras_ignoradas ?? []) {
+    const lista = porSlug.get(slug);
+    if (lista) porSlug.set(slug, lista.filter((l) => l.periodo !== periodo));
+  }
+
+  const ativos = envelope.meta?.indicadores;
+  if (Array.isArray(ativos))
+    for (const slug of [...porSlug.keys()]) if (!ativos.includes(slug)) porSlug.delete(slug);
   return porSlug;
 }
 
@@ -293,22 +319,35 @@ function celula(item, comChips) {
   const tom = TONS[a.destaque] ?? TONS[a.tom] ?? "";
   /* O alvo da celula e o que transforma a barra de risco em afirmacao verificavel:
      sem ele, "risco" e opiniao; com ele, e o acumulado ficando abaixo do numero. */
-  const alvo = a.alvo ? `<span class="alvo">${esc(a.alvo)}</span>` : "";
+  /* A barra de risco e forma, e precisa de palavra junto: quem nao separa a cor
+     da barra do resto da celula le "risco" pelo rotulo, nao pela tinta. */
+  const rotulo = [tom === "risco" ? "em risco" : "", a.alvo ?? ""].filter(Boolean).join(" · ");
+  const alvo = rotulo ? `<span class="alvo">${esc(rotulo)}</span>` : "";
   return `<div class="celula${tom ? " " + tom : ""}">${esc(item.texto)}${alvo}${comChips ? chips(item) : ""}</div>`;
 }
 
-function estacionamento(itens) {
-  const parados = itens.filter((i) => alca(i).estadoNnl === "parking");
+function estacionamento(itens, subtitulo) {
+  /* `estacionamento.priorizar` sobe o item para o topo, com etiqueta, na ordem em
+     que foi declarado. O resto mantem a ordem do envelope. */
+  const todos = itens.filter((i) => alca(i).estadoNnl === "parking");
+  const priorizado = (i) => !!alca(i).estacionamento?.priorizar;
+  const parados = [...todos.filter(priorizado), ...todos.filter((i) => !priorizado(i))];
   if (!parados.length) return "";
   return `<div class="bloco">
     <h2>Estacionamento</h2>
-    <p class="subtitulo">Não priorizado neste trimestre, e ainda assim vivo o bastante para voltar à conversa.</p>
+    <p class="subtitulo">${esc(subtitulo ?? "Não priorizado neste trimestre, e ainda assim vivo o bastante para voltar à conversa.")}</p>
     <ul class="estacionamento">${parados
-      .map((i) => {
+      .map((i, n) => {
         const p = alca(i);
         const e = p.estacionamento ?? {};
-        return `<li>
-          <span class="tipo">${esc(e.tipo ?? "sem tipo")}</span>
+        /* A regua sutil marca onde termina o priorizado: no primeiro item sem
+           etiqueta, e so quando houve algum priorizado antes dele. */
+        const divisa = n > 0 && !e.priorizar && priorizado(parados[n - 1]);
+        return `<li${divisa ? ` class="divisa"` : ""}>
+          <span class="etiquetas">
+            <span class="tipo">${esc(e.tipo ?? "sem tipo")}</span>
+            ${e.priorizar ? `<span class="tipo priorizar">priorizar</span>` : ""}
+          </span>
           <span class="parado-corpo">
             <b>${esc(i.texto)}</b>
             ${p.descricao ? `<span class="parado-desc">${esc(p.descricao)}</span>` : ""}
@@ -316,7 +355,8 @@ function estacionamento(itens) {
           </span>
         </li>`;
       })
-      .join("")}</ul>`;
+      .join("")}</ul>
+  </div>`;
 }
 
 /**
@@ -327,7 +367,27 @@ function estacionamento(itens) {
 function grade(env, comChips) {
   if (!env) return `<p class="vazio">Nenhum roadmap publicado ainda. A grade aparece quando houver um.</p>`;
   const meta = env.meta ?? {};
-  const itens = (env.itens ?? []).filter((i) => alca(i).estadoNnl !== "parking");
+
+  /* VISIBILIDADE POR CELULA. `payload.cortes` declara em que cortes a celula
+     aparece: ["detalhado"] a esconde do enxuto, ["enxuto"] a esconde do
+     detalhado, e ausente significa os dois, que e o padrao e o caso comum.
+
+     Existe para resolver o conflito real entre os dois leitores. O detalhado
+     governa por dentro e quer a ocorrencia urgente da semana; o enxuto e a
+     leitura de quem entra uma vez e precisa que ela continue enxuta. Antes
+     disso, a unica forma de tirar algo do one page era tirar do roadmap, e
+     entao o trabalho desaparecia das duas leituras.
+
+     O que ela NAO e: um segundo roadmap. A celula continua uma, com um slug e
+     uma coluna. O que se declara e onde ela e lida, e isso fica escrito no
+     envelope em vez de virar duas grades para manter em dia. */
+  const corte = comChips ? "detalhado" : "enxuto";
+  const noCorte = (i) => {
+    const c = alca(i).cortes;
+    return !Array.isArray(c) || c.length === 0 || c.includes(corte);
+  };
+
+  const itens = (env.itens ?? []).filter((i) => alca(i).estadoNnl !== "parking").filter(noCorte);
 
   if (meta.modo === "now_next_later") {
     const grupos = { now: [], next: [], later: [] };
@@ -390,8 +450,13 @@ function grade(env, comChips) {
   /* A largura minima acompanha o numero de colunas: com quinzena eram quatro e
      cabiam na folha; com semana sao nove e a grade rola dentro do container. Fixar
      um valor unico espremia as nove ou desperdicava espaco nas quatro. */
-  return `<div class="rolagem"><table class="grade" style="min-width: calc(12rem + ${colunas.length} * 10.5rem)">
-    <thead><tr><th scope="col">Faixa</th>${cabecalho}</tr></thead>
+  /* Colunas de tempo de largura igual, cheias ou vazias. Com a largura automatica
+     a coluna cheia empurrava as vazias, e o trimestre parecia acabar onde o texto
+     acabava: o espaco em branco do futuro tambem e informacao. */
+  const colgroup = `<colgroup><col class="col-faixa">${colunas.map(() => "<col>").join("")}</colgroup>`;
+  return `<div class="rolagem"><table class="grade grade-fixa" style="min-width: calc(12rem + ${colunas.length} * 10.5rem)">
+    ${colgroup}
+    <thead><tr><th scope="col">Objetivo</th>${cabecalho}</tr></thead>
     <tbody>${corpo}</tbody>
   </table></div>`;
 }
@@ -412,6 +477,7 @@ function objetivos(itens) {
         return `<li class="objetivo${abandonado ? " abandonado" : ""}">
           <span class="valor">${esc(p.destaque ?? nada)}</span>
           <span class="enunciado">${esc(o.texto)}</span>
+          ${p.situacao ? `<span class="situacao">${esc(p.situacao)}</span>` : ""}
           ${abandonado ? `<span class="nota">Abandonado no trimestre</span>` : ""}
         </li>`;
       })
@@ -457,8 +523,7 @@ function decisoes(itens) {
           ${exige.length ? `<span class="exige">${exige.join("")}</span>` : ""}
         </li>`;
       })
-      .join("")}</ul>
-  </div>`;
+      .join("")}</ul>`;
 }
 
 /**
@@ -496,14 +561,31 @@ function blocoProsa(html) {
  * O titulo da secao pertence a este bloco. Se o corpo trouxer uma secao chamada
  * "Indicadores", o titulo dela sai, senao a tela mostra o mesmo titulo duas vezes.
  */
-function secoesFinais(prosa, tabela, itensDecisao) {
+/* O subtitulo sai das leituras. Escrito a mao, ele dizia "quatro, todas
+   apuradas a mao" numa versao com duas leituras vindas do Amplitude. */
+const POR_EXTENSO = ["Nenhuma", "Uma", "Duas", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez"];
+function subtituloIndicadores(porSlug) {
+  const atuais = [...porSlug.values()].map((serie) => serie[0]);
+  const n = atuais.length;
+  const qtd = `${POR_EXTENSO[n] ?? n} ${n === 1 ? "leitura" : "leituras"}`;
+  const manuais = atuais.every((l) => /^manual/i.test(l?.fonte ?? ""));
+  if (manuais) return `${qtd}, ${n === 1 ? "apurada" : "todas apuradas"} à mão.`;
+  return `${qtd}, com a origem de cada uma na última coluna.`;
+}
+
+function secoesFinais(prosa, tabela, itensDecisao, semIndicador, subtitulo) {
   const limpa = prosa.replace(/<h3>[^<]*[Ii]ndicador[^<]*<\/h3>/g, "");
+  /* Sem indicador ativo, a secao continua na pagina e diz por que esta vazia:
+     sumir com ela esconderia que a versao nao mediu nada. */
+  const indicadores = semIndicador
+    ? `<p class="vazio">${esc(semIndicador)}</p>`
+    : `<p class="subtitulo">${esc(subtitulo)}</p>
+      ${tabela}
+      <p class="legenda">Valores congelados nesta versão. Não mudam quando a leitura mudar depois.</p>`;
   return `${blocoProsa(limpa)}
     <div class="bloco">
       <h2>Indicadores que importam</h2>
-      <p class="subtitulo">Quatro leituras, todas apuradas à mão.</p>
-      ${tabela}
-      <p class="legenda">Valores congelados nesta versão. Não mudam quando a leitura mudar depois.</p>
+      ${indicadores}
     </div>
     <div class="bloco">
       <h2>Ação e decisão</h2>
@@ -521,7 +603,13 @@ function painelOnePage(env, roadmapProjetado, porSlug) {
       <h2>Roadmap, corte enxuto${roadmapProjetado ? ` (v${roadmapProjetado.__versao ?? env.meta?.roadmapVersao ?? "?"})` : ""}</h2>
       ${grade(roadmapProjetado, false)}
     </div>
-    ${secoesFinais(corpo, tabelaIndicadores(porSlug), env.itens ?? [])}
+    ${secoesFinais(
+      corpo,
+      tabelaIndicadores(porSlug),
+      env.itens ?? [],
+      porSlug.size ? null : env.meta?.indicadores_nota ?? null,
+      subtituloIndicadores(porSlug),
+    )}
   </section>`;
 }
 
@@ -545,7 +633,10 @@ const FAROIS = { verde: "no prazo", laranja: "atenção", vermelho: "risco", cin
 function farol(nivel, texto) {
   if (!nivel) return "";
   const rotulo = texto ?? FAROIS[nivel] ?? nivel;
-  return `<span class="farol-bola farol-${esc(nivel)}" role="img" aria-label="${esc(rotulo)}" title="${esc(rotulo)}"></span>`;
+  /* O farol nao depende de cor: cada nivel tem forma propria e o nome escrito ao
+     lado, na propria linha. Quem nao distingue verde de laranja le a palavra e
+     a forma, e a legenda deixa de ser obrigatoria para entender a tabela. */
+  return `<span class="farol"><span class="farol-bola farol-${esc(nivel)}" aria-hidden="true"></span><span class="farol-texto">${esc(rotulo)}</span></span>`;
 }
 
 /** Legenda de verdade: cada bola ao lado do nome dela. Uma lista de nomes sem as
@@ -560,7 +651,7 @@ function legendaFarol() {
   return `<p class="legenda legenda-faroeis">${itens}</p>`;
 }
 
-function painelConselho(env, insightOnePage) {
+function painelConselho(env, insightOnePage, atual) {
   if (!env)
     return `<section class="painel" role="tabpanel" data-alvo="conselho" aria-labelledby="aba-conselho" hidden>
       <p class="vazio">Nenhum roadmap de conselho publicado ainda.</p>
@@ -619,6 +710,15 @@ function painelConselho(env, insightOnePage) {
     .join("");
 
   return `<section class="painel" role="tabpanel" data-alvo="conselho" aria-labelledby="aba-conselho" hidden>
+    ${
+      /* A cadencia do Conselho e mensal, e a do one page e semanal. Sem este aviso,
+         trocar de versao e ver a mesma aba parece defeito, e ja pareceu. Ele sai
+         nas versoes antigas: versao publicada e imutavel, e nao ganha aviso novo
+         depois do fato. */
+      atual
+        ? `<div class="aviso-versao"><b>Conselho</b><span>Este roadmap atualiza uma vez por mes. Versao nova de one page nao muda esta aba, e por isso duas versoes seguidas mostram a mesma leitura.</span></div>`
+        : ""
+    }
     ${(() => {
       /* O headline do Conselho e o mesmo do one page. Herdar em vez de copiar
          impede que os dois divirjam na semana em que alguem editar so um. O
@@ -640,9 +740,16 @@ function painelRoadmap(env) {
     ${env.insight ? `<div class="bloco insight-cerca"><p class="insight">${esc(env.insight)}</p></div>` : ""}
     <div class="bloco">
       <h2>Roadmap, corte detalhado${env.meta?.granularidade ? `, por ${esc(env.meta.granularidade)}` : ""}</h2>
-      ${grade(env, true)}
+      ${
+        /* `meta.detalhado_pendente` segura a grade detalhada enquanto o corte
+           enxuto e o que esta em discussao. O enxuto continua saindo dos mesmos
+           itens; so a leitura detalhada fica declarada como pendente. */
+        env.meta?.detalhado_pendente
+          ? `<p class="vazio">${esc(env.meta.detalhado_pendente)}</p>`
+          : grade(env, true)
+      }
     </div>
-    ${estacionamento(env.itens ?? [])}
+    ${estacionamento(env.itens ?? [], env.meta?.estacionamento_subtitulo)}
     ${blocoProsa(md(env.body_md ?? ""))}
   </section>`;
 }
@@ -661,7 +768,10 @@ const trilhaAnterior = (tipo) => {
 const antesOnePage = trilhaAnterior("one_page");
 const antesRoadmap = trilhaAnterior("roadmap");
 const antesConselho = trilhaAnterior("conselho");
-const agora = new Date();
+/* --data recarimba com a data da versao que esta sendo corrigida. Sem ela, a
+   correcao de uma versao publicada sairia datada do dia da correcao, e o
+   contador anda pelo ciclo, nao pelo ajuste de texto. */
+const agora = opts.data ? new Date(opts.data) : new Date();
 
 // Sem --roadmap, o roadmap nao mudou: reaproveita o publicado e o contador nao anda.
 const roadmapAtual = novoRoadmap
@@ -675,9 +785,12 @@ if (!roadmapAtual && !novoRoadmap) {
 // O apontamento nao e formalidade: sem ele a leitura cai no roadmap mais recente,
 // e publicar um roadmap novo mudaria a grade de um documento ja publicado.
 const versaoRoadmapApontada = novoOnePage.meta?.roadmapVersao ?? roadmapAtual?.versao ?? null;
-if (roadmapAtual && versaoRoadmapApontada !== roadmapAtual.versao) {
+/* No rascunho o roadmap publicado continua sendo o anterior, entao apontar para
+   ele e o certo, e o aviso seria falso. Ele volta a valer na promocao. */
+const versaoRoadmapEsperada = rascunho ? antesRoadmap.versao : roadmapAtual?.versao;
+if (roadmapAtual && versaoRoadmapApontada !== versaoRoadmapEsperada) {
   console.error(
-    `[render] aviso: o one page aponta meta.roadmapVersao ${versaoRoadmapApontada}, e o roadmap desta publicacao e v${roadmapAtual.versao}.`,
+    `[render] aviso: o one page aponta meta.roadmapVersao ${versaoRoadmapApontada}, e o esperado aqui e v${versaoRoadmapEsperada}.`,
   );
 }
 
@@ -736,16 +849,44 @@ const blocos = versoes
     const antiga = v.versao !== onePageAtual.versao;
     return `  <div class="versao" data-versao="${v.versao}"${antiga ? " hidden" : ""}>
     ${antiga ? `<div class="aviso-versao"><b>v${v.versao}</b><span>Voce esta lendo uma versao anterior, publicada em ${data(v.publicado_em)}. Ela e imutavel, e mostra o roadmap que projetou na epoca.</span></div>` : ""}
+    ${!antiga && rascunho ? `<div class="aviso-versao"><b>Rascunho</b><span>Texto em revisao, ainda nao promovido a versao. A ultima versao publicada e a v${antesOnePage.versao}, e ela continua no seletor, intacta.</span></div>` : ""}
     ${painelOnePage(env, rm, porSlug)}
-    ${painelConselho(v.conselho_projetado ?? projetadoConselho, env.insight)}
+    ${painelConselho(v.conselho_projetado ?? projetadoConselho, env.insight, !antiga)}
     ${painelRoadmap(rm)}
   </div>`;
   })
   .join("\n");
 
 const opcoes = versoes
-  .map((v) => `<option value="${v.versao}">v${v.versao} · ${data(v.publicado_em)}</option>`)
+  .map((v) => {
+    /* O rascunho nao se anuncia como numero: quem abre o seletor tem que ver de
+       primeira que aquele bloco ainda nao e versao. */
+    const rotulo =
+      rascunho && v.versao === onePageAtual.versao ? "rascunho" : `v${v.versao}`;
+    return `<option value="${v.versao}">${rotulo} · ${data(v.publicado_em)}</option>`;
+  })
   .join("");
+
+/* O que vai para o bloco gdp-envelopes. No rascunho, `atual` continua sendo a
+   versao publicada e o texto novo mora em `rascunho`: e isso que faz a promocao
+   da semana seguinte sair com o numero certo, e que impede dois rascunhos
+   seguidos de consumirem dois numeros. */
+const trilhaGravada = (antes, novoAtual, houveNovo) =>
+  rascunho
+    ? {
+        atual: antes.atual,
+        historico: antes.historico,
+        ...(houveNovo && novoAtual !== antes.atual ? { rascunho: novoAtual } : {}),
+      }
+    : null;
+
+const cadeiaGravada = rascunho
+  ? {
+      one_page: trilhaGravada(antesOnePage, onePageAtual, true),
+      roadmap: trilhaGravada(antesRoadmap, roadmapAtual, !!novoRoadmap),
+      conselho: trilhaGravada(antesConselho, conselhoAtual, !!novoConselho),
+    }
+  : cadeia;
 
 const periodo = novoOnePage.year && novoOnePage.quarter ? `${novoOnePage.year} Q${novoOnePage.quarter}` : "";
 
@@ -757,18 +898,23 @@ const html = modelo
   .replace("__PERIODO__", esc(periodo))
   .replace("__VERSOES__", blocos)
   .replace("__PUBLICADO_EM__", data(agora))
-  .replace("__ENVELOPES__", JSON.stringify(cadeia, null, 2).replace(/<\//g, "<\\/"));
+  .replace("__ENVELOPES__", JSON.stringify(cadeiaGravada, null, 2).replace(/<\//g, "<\\/"));
 
 mkdirSync(dirname(saida), { recursive: true });
 writeFileSync(saida, html, "utf8");
 
 console.log(`[render] ${saida}`);
+if (rascunho)
+  console.log(
+    `[render] RASCUNHO: sobe como rascunho, e a cadeia gravada continua em v${antesOnePage.versao}.` +
+      " Promover e rodar de novo sem --rascunho.",
+  );
 console.log(
-  `[render] one page v${onePageAtual.versao}` +
+  `[render] one page ${rascunho ? "rascunho (sobre v" + antesOnePage.versao + ")" : "v" + onePageAtual.versao}` +
     `, roadmap v${roadmapAtual?.versao ?? "nenhum"}${novoRoadmap ? "" : " (inalterado)"}` +
     `, conselho v${conselhoAtual?.versao ?? "nenhum"}${novoConselho ? "" : " (inalterado)"}`,
 );
 console.log(
-  `[render] label sugerido: "one page v${onePageAtual.versao} · roadmap v${roadmapAtual?.versao ?? 0} · conselho v${conselhoAtual?.versao ?? 0}"`,
+  `[render] label sugerido: "${rascunho ? "rascunho " + data(agora) + " · sobre " : ""}one page v${rascunho ? antesOnePage.versao : onePageAtual.versao} · roadmap v${roadmapAtual?.versao ?? 0} · conselho v${conselhoAtual?.versao ?? 0}"`,
 );
 console.log(`[render] ${versoes.length} versao(oes) na pagina, ${(html.length / 1024).toFixed(0)} KB`);
