@@ -46,10 +46,19 @@ mas uma peça (ou um slide) fica numa família só.
 
 ### Mosaico
 
-O device central. Grade de células quadradas; cada célula tem fundo de uma cor e uma
-forma de outra: quarto de círculo ancorado num canto ou meio círculo apoiado numa borda.
-Às vezes uma célula 2×2 com um quarto de círculo grande. No PDF cada célula é exatamente
-um `re` de fundo mais um caminho `l, l, c` (quarto) ou `c, l, c` (meio).
+O device central. **Não é um padrão a recriar: são duas composições fixas**, e qualquer
+peça usa uma delas, inteira ou recortada, nunca uma versão redesenhada. As formas cruzam
+células (meio círculo de duas células, quarto de círculo 2×2, a "ponta" branca entre dois
+quartos), e um sorteio por célula não reproduz isso.
+
+| Composição | Versões de cor | Páginas |
+|---|---|---|
+| Capa | multicor, navy (preto `#1D1D1B` na pág. 20) | 1, 20 |
+| Cores | verde, quente, azul, multicor | 8, 10, 12, 14 |
+
+Ambas têm 842 pt de largura e 3 linhas de 121,6 pt. O brand book mostra 2,5 linhas e
+cobre o resto com a faixa da página. Os vetores extraídos estão em
+`skills/deck-guia-do-paciente/assets/mosaicos/`.
 
 ### Outros recursos
 

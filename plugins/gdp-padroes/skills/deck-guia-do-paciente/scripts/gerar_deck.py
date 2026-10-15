@@ -13,9 +13,7 @@ Marcação de texto: **forte** vira peso forte; ==destaque== vira a cor de desta
 fundo (lima no escuro e nos títulos grandes, amarelo no laranja).
 """
 import json
-import math
 import os
-import random
 import re
 import sys
 
@@ -64,9 +62,11 @@ FAMILIAS = {
     'azul': ['14152A', '24366F', '2F62AC', 'A1C518', 'CDCCCC', 'FFFFFF'],
     'navy': ['171B33', '171B33', 'FFFFFF'],
 }
-# Fundo da faixa de seção por família, como nas páginas "cores" do brand book.
-FUNDO_SECAO = {'verde': '4FAD3B', 'quente': 'F8B637', 'azul': '171B33',
-               'multicor': 'EF8022', 'navy': '171B33'}
+# Faixa e contorno da palavra das páginas "cores" do brand book (8, 10, 12, 14).
+FUNDO_SECAO = {'verde': ('4FAD3B', 'FFFFFF'), 'quente': ('F7B537', 'FFFFFF'),
+               'azul': ('14152A', '8A8FA8'), 'multicor': ('FFFFFF', 'EF8022'),
+               'navy': ('14152A', '8A8FA8')}
+TINTA = '041335'         # cor do GC Quark na capa e no fecho do brand book
 
 
 def I(v):
@@ -426,75 +426,79 @@ def barra_busca(sl, x, y, w, h=0.62):
 
 # ---------------------------------------------------------------- mosaico
 
-def mosaico(sl, x, y, w, colunas, linhas, familia='multicor', semente=1, grandes=None,
-            fundo_proibido=None):
-    """Mosaico geométrico do brand book: célula quadrada com fundo de uma cor e uma
-    forma de outra (quarto de círculo num canto ou meio círculo numa borda). A família
-    de cores dá o tom; a semente torna o desenho reprodutível."""
-    rnd = random.Random(semente)
-    cores = FAMILIAS[familia]
-    cel = w / colunas
-    escuras = [c for c in cores if c not in ('FFFFFF', 'CDCCCC', 'C4CC03', 'F8B637', 'A1C518')]
-    ocupado = set()
-    fundos = {}
+# Os mosaicos NÃO são gerados. São os caminhos vetoriais do brand book, extraídos por
+# extrair_mosaicos.py para assets/mosaicos/, com forma, cor e empilhamento originais.
+# Aqui só se escolhe a composição, a escala (tamanho da célula) e a posição.
+# Para recortar um trecho, desenhe o mosaico e cubra o resto com uma máscara da cor do
+# fundo, que é como o próprio brand book faz nas páginas "cores".
+MOSAICO_CEL_PT = 121.6
+# A composição tem 842 pt de largura (6,92 células): esta célula faz ela cobrir o slide.
+CEL = W * MOSAICO_CEL_PT / 842.0
+_MOSAICOS = {}
 
-    def escolhe_fundo(r, c):
-        viz = {fundos.get((r - 1, c)), fundos.get((r, c - 1))}
-        op = [k for k in cores if k not in viz and k != fundo_proibido]
-        pesos = [0.45 if k == 'FFFFFF' else 1.0 for k in op]
-        return rnd.choices(op, pesos)[0]
 
-    def forma(cx, cy, s, fundo, grande=False):
-        op = [k for k in cores if k != fundo]
-        if grande:
-            op = [k for k in op if k != 'FFFFFF'] or op
-        if fundo == 'FFFFFF':
-            op = [k for k in op if k in escuras] or op
-        cor = rnd.choice(op)
-        tipo = rnd.choices(['quarto', 'meio', 'nada'], [0.62, 0.28, 0.10])[0]
-        n = 28
-        if tipo == 'quarto':
-            canto = rnd.choice(['tl', 'tr', 'bl', 'br'])
-            ox, oy = {'tl': (cx, cy), 'tr': (cx + s, cy), 'bl': (cx, cy + s), 'br': (cx + s, cy + s)}[canto]
-            a0 = {'tl': 0, 'tr': 90, 'br': 180, 'bl': 270}[canto]
-            pts = [(ox, oy)] + [(ox + s * math.cos(math.radians(a0 + 90 * i / n)),
-                                 oy + s * math.sin(math.radians(a0 + 90 * i / n))) for i in range(n + 1)]
-            poligono(sl, pts, cor)
-        elif tipo == 'meio':
-            borda = rnd.choice(['t', 'b', 'l', 'r'])
-            r = s / 2
-            ox, oy, a0 = {'b': (cx + r, cy + s, 180), 't': (cx + r, cy, 0),
-                          'l': (cx, cy + r, 270), 'r': (cx + s, cy + r, 90)}[borda]
-            pts = [(ox + r * math.cos(math.radians(a0 + 180 * i / (2 * n))),
-                    oy + r * math.sin(math.radians(a0 + 180 * i / (2 * n)))) for i in range(2 * n + 1)]
-            poligono(sl, pts, cor)
+def _composicao(nome):
+    if nome not in _MOSAICOS:
+        p = os.path.join(ASSETS, 'mosaicos', nome + '.json')
+        if not os.path.exists(p):
+            disp = sorted(f[:-5] for f in os.listdir(os.path.join(ASSETS, 'mosaicos')) if f.endswith('.json'))
+            raise SystemExit(f'mosaico desconhecido: {nome}. Use um de: {", ".join(disp)}')
+        _MOSAICOS[nome] = json.load(open(p, encoding='utf-8'))
+    return _MOSAICOS[nome]
 
-    # células grandes (2x2), como o quarto de círculo laranja da capa do brand book
-    if grandes is None:
-        grandes = 1 if colunas * linhas >= 12 and linhas >= 2 else 0
-    for _ in range(grandes):
-        for _t in range(20):
-            r, c = rnd.randrange(0, linhas - 1), rnd.randrange(0, colunas - 1)
-            bloco = {(r, c), (r + 1, c), (r, c + 1), (r + 1, c + 1)}
-            if not bloco & ocupado:
-                ocupado |= bloco
-                f = escolhe_fundo(r, c)
-                if f == 'FFFFFF':
-                    f = rnd.choice([k for k in escuras if k != fundo_proibido])
-                for b in bloco:
-                    fundos[b] = f
-                retangulo(sl, x + c * cel, y + r * cel, 2 * cel, 2 * cel, f)
-                forma(x + c * cel, y + r * cel, 2 * cel, f, grande=True)
-                break
-    for r in range(linhas):
-        for c in range(colunas):
-            if (r, c) in ocupado:
-                continue
-            f = escolhe_fundo(r, c)
-            fundos[(r, c)] = f
-            retangulo(sl, x + c * cel, y + r * cel, cel, cel, f)
-            forma(x + c * cel, y + r * cel, cel, f)
-    return cel * linhas
+
+def nome_mosaico(d, padrao_capa=False):
+    """Família -> composição do brand book. 'mosaico' no envelope escolhe direto."""
+    if d.get('mosaico'):
+        return d['mosaico']
+    fam = d.get('familia', 'multicor')
+    if fam == 'navy':
+        return 'capa-navy'
+    if padrao_capa and fam == 'multicor':
+        return 'capa-multicor'
+    return f'cores-{fam}'
+
+
+def mosaico(sl, nome, x, y, cel):
+    """Desenha a composição com a célula de `cel` polegadas e o canto em (x, y).
+    Devolve (largura, altura) da composição inteira, em polegadas."""
+    comp = _composicao(nome)
+    k = cel / MOSAICO_CEL_PT * 914400          # pt do PDF -> EMU
+    for f in comp['formas']:
+        xs = [v for op in f['d'] for v in op[1::2]]
+        ys = [v for op in f['d'] for v in op[2::2]]
+        x0, y0 = min(xs), min(ys)
+        wd, hd = max(1, int((max(xs) - x0) * k)), max(1, int((max(ys) - y0) * k))
+        ox, oy = int(x * 914400 + x0 * k), int(y * 914400 + y0 * k)
+        sh = sl.shapes.add_shape(MSO_SHAPE.RECTANGLE, Emu(ox), Emu(oy), Emu(wd), Emu(hd))
+        sh.fill.solid()
+        sh.fill.fore_color.rgb = rgb(f['cor'])
+        # traço fino da mesma cor: fecha o fio de antisserrilhado entre formas vizinhas
+        sh.line.color.rgb = rgb(f['cor'])
+        sh.line.width = Pt(0.4)
+        sh.shadow.inherit = False
+
+        def pt(px, py):
+            return f'<a:pt x="{int((px - x0) * k)}" y="{int((py - y0) * k)}"/>'
+        cmds = []
+        for op in f['d']:
+            if op[0] == 'M':
+                cmds.append(f'<a:moveTo>{pt(op[1], op[2])}</a:moveTo>')
+            elif op[0] == 'L':
+                cmds.append(f'<a:lnTo>{pt(op[1], op[2])}</a:lnTo>')
+            elif op[0] == 'C':
+                cmds.append('<a:cubicBezTo>' + pt(op[1], op[2]) + pt(op[3], op[4]) + pt(op[5], op[6])
+                            + '</a:cubicBezTo>')
+            elif op[0] == 'Z':
+                cmds.append('<a:close/>')
+        xml = ('<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+               '<a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/>'
+               f'<a:pathLst><a:path w="{wd}" h="{hd}">{"".join(cmds)}</a:path></a:pathLst></a:custGeom>')
+        spPr = sh._element.spPr
+        velho = spPr.find(qn('a:prstGeom'))
+        velho.addprevious(etree.fromstring(xml))
+        spPr.remove(velho)
+    return comp['largura'] / MOSAICO_CEL_PT * cel, comp['altura'] / MOSAICO_CEL_PT * cel
 
 
 # ---------------------------------------------------------------- layouts
@@ -506,33 +510,33 @@ def fundo(sl, cor):
 
 
 def L_capa(sl, d, ctx):
+    """Capa do brand book: título em GC Quark, logo à direita, mosaico da pág. 1 embaixo."""
     fundo(sl, BRANCO)
-    texto(sl, M, 0.5, 8.4, 1.95, d['titulo'], fonte=QUARK, tam=d.get('tam', 60), entre=0.9,
-          track=-0.02, ancora='b')
-    if d.get('subtitulo'):
-        texto(sl, M, 2.5, 8.4, 0.45, d['subtitulo'], tam=17, fonte=INTER_L, cor=NAVY)
-    logo(sl, 'logo-navy', 9.75, 0.62, 2.6)
-    meta = [v for v in (d.get('data'), d.get('autor')) if v]
+    cel = CEL
+    mosaico(sl, nome_mosaico(d, padrao_capa=True), 0, H - 2.5 * cel, cel)
+    texto(sl, M, 0.3, 8.6, 2.3, d['titulo'], fonte=QUARK, tam=d.get('tam', 72), cor=TINTA,
+          entre=0.88, track=-0.02, ancora='b')
+    logo(sl, 'logo-navy', 9.75, 0.55, 2.6)
+    meta = [v for v in (d.get('subtitulo'), d.get('data'), d.get('autor')) if v]
     if meta:
-        texto(sl, 10.5, 1.62, 2.4, 0.8, '\n'.join(meta), tam=11, cor=NAVY, entre=1.25)
-    cel = W / 9
-    mosaico(sl, 0, H - 3 * cel, W, 9, 3, d.get('familia', 'multicor'), ctx['semente'])
+        texto(sl, 10.5, 1.5, 2.55, 1.1, '\n'.join(meta), tam=11, cor=TINTA, entre=1.25)
 
 
 def L_secao(sl, d, ctx):
+    """Páginas "cores" do brand book: mosaico em 2,5 linhas, faixa lisa, palavra vazada."""
     fam = d.get('familia', 'verde')
-    cor = FUNDO_SECAO[fam]
+    cor, contorno = FUNDO_SECAO.get(fam, FUNDO_SECAO['verde'])
     fundo(sl, cor)
-    escuro = cor in (NAVY, NAVY_2)
-    cel = W / 8
-    alt = mosaico(sl, 0, 0, W, 8, 2, fam, ctx['semente'], grandes=0, fundo_proibido=cor)
-    tc = BRANCO if escuro else NAVY
+    cel = CEL
+    mosaico(sl, nome_mosaico(d), 0, -3.5 / MOSAICO_CEL_PT * cel, cel)
+    faixa = 2.5 * cel
+    retangulo(sl, -0.1, faixa, W + 0.2, H - faixa + 0.1, cor)     # máscara, como no PDF
+    tc = BRANCO if cor == '14152A' else NAVY
+    titulo = d.get('titulo', '')
     if d.get('numero'):
-        texto(sl, M, alt + 0.38, 0.8, 0.4, d['numero'], fonte=QUARK, tam=16, cor=tc)
-    texto(sl, M + 0.75, alt + 0.3, 9.5, 0.55, d.get('titulo', ''), fonte=INTER_M, tam=24, cor=tc,
-          track=-0.02)
-    palavra_vazada(sl, d.get('palavra', d.get('titulo', '')).lower(),
-                   '8A8FA8' if escuro else BRANCO, tam_max=230)
+        titulo = f"{d['numero']}   {titulo}"
+    texto(sl, M, faixa + 0.2, 10, 0.4, titulo, fonte=INTER_M, tam=15, cor=tc, track=-0.01)
+    palavra_vazada(sl, d.get('palavra', d.get('titulo', '')).lower(), contorno, tam_max=168)
     ctx['cor_num'] = tc
 
 
@@ -568,19 +572,20 @@ def L_foto_texto(sl, d, ctx):
 
 
 def L_editorial(sl, d, ctx):
+    """Navy com Playfair à esquerda e as três colunas da direita do mosaico."""
     fundo(sl, NAVY)
-    mw = 6.13
-    cel = mw / 4
-    mosaico(sl, W - mw, H - 4 * cel, mw, 4, 4, d.get('familia', 'multicor'), ctx['semente'],
-            grandes=1, fundo_proibido=NAVY)
+    cel = CEL
+    mosaico(sl, nome_mosaico(d, padrao_capa=True), 0, H - 3 * cel, cel)
+    corte = 481.0 / MOSAICO_CEL_PT * cel      # divisa das três últimas colunas no PDF
+    retangulo(sl, -0.1, -0.1, corte + 0.1, H + 0.2, NAVY)          # máscara
     x = M
     if d.get('seta', True):
-        texto(sl, x, 2.0, 0.6, 0.8, '↓', tam=34, cor=BRANCO, fonte=INTER_L)
+        texto(sl, x, 1.4, 0.6, 0.8, '↓', tam=34, cor=BRANCO, fonte=INTER_L)
         x += 0.7
-    texto(sl, x, 1.95, W - mw - x - 0.5, 3.4, d['frase'], fonte=PLAYFAIR, tam=d.get('tam', 40),
+    texto(sl, x, 1.35, corte - x - 0.45, 3.6, d['frase'], fonte=PLAYFAIR, tam=d.get('tam', 40),
           cor=BRANCO, entre=1.0, forte=PLAYFAIR_SB, destaque=LIMA)
     if d.get('apoio'):
-        texto(sl, x, 5.45, W - mw - x - 0.6, 1.2, d['apoio'], tam=14, cor=BRANCO, alfa=0.8, entre=1.3)
+        texto(sl, x, 5.45, corte - x - 0.6, 1.2, d['apoio'], tam=14, cor=BRANCO, alfa=0.8, entre=1.3)
     ctx['cor_num'] = BRANCO
 
 
@@ -715,10 +720,11 @@ def L_produto(sl, d, ctx):
 
 def L_numeros(sl, d, ctx):
     fundo(sl, BRANCO)
-    cel = 1.5
-    mosaico(sl, W - cel, 0, cel, 1, 5, d.get('familia', 'verde'), ctx['semente'], grandes=0)
-    aw = W - cel - M - 0.6
-    y = 0.6
+    cel = CEL
+    mosaico(sl, nome_mosaico(d), 0, H - 0.55 * cel, cel)      # só a primeira linha, sangrando
+    ctx['cor_num'] = BRANCO
+    aw = W - 2 * M
+    y = 0.55
     if d.get('etiqueta'):
         etiqueta(sl, M, y, d['etiqueta'])
         y += 0.62
@@ -730,12 +736,12 @@ def L_numeros(sl, d, ctx):
     cw = (aw - gap * (n - 1)) / n
     for i, v in enumerate(ns):
         x = M + i * (cw + gap)
-        texto(sl, x, 3.0, cw, 1.3, v['valor'], fonte=QUARK, tam=d.get('tam_valor', 58), entre=0.9,
-              ancora='b', quebra=False)
-        retangulo(sl, x, 4.5, 0.7, 0.08, LIMA)
-        texto(sl, x, 4.8, cw - 0.1, 1.5, v['rotulo'], tam=14, entre=1.3, forte=INTER_SB)
+        texto(sl, x, 2.35, cw, 1.2, v['valor'], fonte=QUARK, tam=d.get('tam_valor', 58), entre=0.9,
+              cor=TINTA, ancora='b', quebra=False)
+        retangulo(sl, x, 3.75, 0.7, 0.08, LIMA)
+        texto(sl, x, 4.0, cw - 0.1, 1.2, v['rotulo'], tam=14, entre=1.3, forte=INTER_SB)
     if d.get('fonte'):
-        texto(sl, M, H - 0.6, aw, 0.35, 'Fonte: ' + d['fonte'], tam=9.5, cor=CINZA, entre=1.2)
+        texto(sl, M, 5.65, aw, 0.35, 'Fonte: ' + d['fonte'], tam=9.5, cor=CINZA, entre=1.2)
 
 
 def L_vidro(sl, d, ctx):
@@ -786,16 +792,21 @@ def L_topicos(sl, d, ctx):
 
 
 def L_fecho(sl, d, ctx):
+    """Pág. 20 do brand book: mosaico em cima, "Obrigado." em GC Quark, contato à direita."""
     fundo(sl, BRANCO)
-    cel = W / 9
-    mosaico(sl, 0, 0, W, 9, 2, d.get('familia', 'navy'), ctx['semente'], grandes=0)
-    texto(sl, M, 3.65, 7.5, 1.6, d.get('palavra', 'Obrigado.'), fonte=QUARK, tam=84, track=-0.02,
-          ancora='b')
+    cel = CEL
+    mosaico(sl, nome_mosaico({'familia': d.get('familia', 'navy'), 'mosaico': d.get('mosaico')},
+                             padrao_capa=True), 0, -2.0 / MOSAICO_CEL_PT * cel, cel)
+    corte = 2.5 * cel - 2.0 / MOSAICO_CEL_PT * cel
+    retangulo(sl, -0.1, corte, W + 0.2, H - corte + 0.1, BRANCO)    # máscara
+    texto(sl, M, corte + 0.15, 7.5, 1.3, d.get('palavra', 'Obrigado.'), fonte=QUARK, tam=72,
+          cor=TINTA, track=-0.02, ancora='m')
     linhas = d.get('contato', [])
     if linhas:
-        texto(sl, 8.6, 4.15, 4.2, 1.8, '\n'.join(linhas), tam=13.5, entre=1.45, forte=INTER_SB)
-    logo(sl, 'logo-navy', M, 6.35, 1.9)
-    texto(sl, 8.6, 6.55, 4.2, 0.3, d.get('dominio', 'guiadopaciente.com.br'), tam=11, cor=CINZA)
+        texto(sl, 8.6, corte + 0.35, 4.2, 1.5, '\n'.join(linhas), tam=13.5, entre=1.45, forte=INTER_SB,
+              cor=TINTA)
+    logo(sl, 'logo-navy', M, 6.55, 1.75)
+    texto(sl, 8.6, 6.75, 4.2, 0.3, d.get('dominio', 'guiadopaciente.com.br'), tam=11, cor=CINZA)
 
 
 LAYOUTS = {k[2:]: v for k, v in globals().items() if k.startswith('L_')}
@@ -807,7 +818,7 @@ def gerar(env, saida, base=None):
     vazio = prs.slide_layouts[6]
     for i, d in enumerate(env['slides'], start=1):
         sl = prs.slides.add_slide(vazio)
-        ctx = {'semente': d.get('semente', i * 7 + 3), 'base': base, 'cor_num': NAVY}
+        ctx = {'base': base, 'cor_num': NAVY}
         lay = d['layout']
         if lay not in LAYOUTS:
             raise SystemExit(f'layout desconhecido: {lay}. Use um de: {", ".join(sorted(LAYOUTS))}')

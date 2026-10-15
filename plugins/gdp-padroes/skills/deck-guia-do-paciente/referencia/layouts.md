@@ -1,8 +1,9 @@
 # Catálogo de layouts · deck do Guia do Paciente
 
 Um slide, um layout. Campos marcados com `*` são obrigatórios. Todo slide aceita
-também `semente` (desenho do mosaico), `notas` (notas do apresentador) e
-`numerar: false`.
+também `notas` (notas do apresentador) e `numerar: false`. Layouts com mosaico aceitam
+`mosaico` com o nome da composição (`capa-multicor`, `capa-navy`, `cores-verde`,
+`cores-quente`, `cores-azul`, `cores-multicor`); sem ele, `familia` decide.
 
 Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`).
 `\n` quebra linha.
@@ -24,7 +25,7 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 
 ## capa
 - `titulo*` em GC Quark, até duas linhas (use `\n`).
-- `subtitulo`, `data`, `autor`, `familia` (padrão `multicor`), `tam` (padrão 60).
+- `subtitulo`, `data`, `autor`, `familia` (`multicor` padrão ou `navy`: composição da capa; as outras: composição "cores"), `tam` (padrão 72).
 
 ## secao
 - `titulo*` — linha em Inter Tight ao lado do número.
@@ -63,7 +64,7 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 - `titulo*`, `numeros*`: lista de `{valor, rotulo}`, 2 a 4. Valor curto: "5", "R$ 0",
   "48 h".
 - `fonte*` — origem, recorte e data. Sem fonte, o número não entra.
-- `etiqueta`, `familia` (faixa de mosaico à direita), `tam_valor`.
+- `etiqueta`, `familia` (faixa de mosaico sangrando no rodapé; padrão `verde`), `tam_valor`.
 
 ## vidro
 - `foto*`, `titulo*`.

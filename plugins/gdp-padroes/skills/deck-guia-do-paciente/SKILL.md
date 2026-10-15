@@ -28,7 +28,8 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 ## SAÍDAS
 
 - `.pptx` gerado por `scripts/gerar_deck.py` a partir de um envelope JSON. Formas
-  nativas e editáveis: o mosaico, os cartões e os aparelhos são shapes, não imagens.
+  nativas e editáveis: o mosaico (vetor do brand book), os cartões e os aparelhos são
+  shapes, não imagens.
 - Uma prévia renderizada, conferida slide a slide, antes de entregar (ver FLUXO).
 
 ## FLUXO
@@ -64,10 +65,14 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 Playfair aparece no máximo em um ou dois slides por deck. Se aparecer em todo slide,
 deixa de ser destaque. GC Quark nunca vai em parágrafo.
 
-**Mosaicos.** Grade de células quadradas, cada uma com fundo de uma cor e um quarto ou
-meio círculo de outra, nas famílias do brand book: `multicor` (capa, editorial),
-`verde`, `quente`, `azul` e `navy` (fecho). Uma família por slide. A `semente` do
-slide fixa o desenho; troque-a se o sorteio sair desequilibrado.
+**Mosaicos: exatamente os do brand book, nunca redesenhados.** O gerador não cria
+mosaico: ele desenha os caminhos vetoriais extraídos do PDF (`assets/mosaicos/`), com
+forma, cor e empilhamento originais, e recorta com uma máscara da cor do fundo, como o
+próprio brand book faz. São duas composições: **capa** (págs. 1 e 20, em `multicor` e
+`navy`) e **cores** (págs. 8 a 14, em `verde`, `quente`, `azul` e `multicor`). O campo
+`familia` escolhe a versão; `mosaico` escolhe a composição pelo nome. Não desenhe
+mosaico à mão nem com outro script: se o brand book ganhar composição nova, rode
+`scripts/extrair_mosaicos.py` sobre o PDF novo (precisa de `pymupdf`).
 
 **Cor.** Navy `#171B33` é a base escura de todas as famílias. Lima `#9FC418` destaca
 trecho de título, sobre navy ou em corpo grande (32 pt ou mais) sobre branco, como no
