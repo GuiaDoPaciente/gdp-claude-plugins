@@ -9,6 +9,12 @@ privado da organização: **o que é específico daqui mora aqui, e só aqui.**
 institucional, o de-para do Linear, e três skills derivadas: deck, release notes e
 one page.
 
+A skill de deck gera o `.pptx` no KV do brand book de abril/2026 e do site:
+mosaicos geométricos, GC Quark, Inter Tight e Playfair Display, fotos de momentos
+reais de acesso a medicamento e telas de aparelho sempre com o print do site. Gera
+por `python-pptx` a partir de um envelope JSON, com doze layouts fechados. A GC Quark
+tem licença comercial e não está no repositório: precisa estar instalada na máquina.
+
 A skill de one page publica um artifact de **uma URL e duas abas**, One page e
 Roadmap. Não há servidor: o histórico das versões vive embutido na própria página,
 e cada versão de one page guarda a grade de roadmap que projetou. Publicar um

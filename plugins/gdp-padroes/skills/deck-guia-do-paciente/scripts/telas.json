@@ -1,0 +1,20 @@
+{
+  "paciente-consultando-guia": {
+    "descricao": "Mão segurando celular com a home mobile do Guia; notebook desfocado ao fundo com a home desktop.",
+    "foto": "fotos/_base/paciente-celular-base.jpg",
+    "saida": "fotos/paciente-consultando-guia.jpg",
+    "camadas": [
+      {
+        "tela": "site/home-desktop.jpg",
+        "quad": [[-40, 612], [790, 512], [862, 1028], [-10, 1160]],
+        "raio": 0.01, "blur": 7, "pele": true,
+        "excluir": [[[282, 640], [586, 524], [846, 1178], [532, 1326]]]
+      },
+      {
+        "tela": "site/home-mobile.png",
+        "quad": [[298, 648], [576, 551], [828, 1169], [534, 1304]],
+        "raio": 0.09, "notch": true, "pele": true, "pele_faixa": 55, "topo": 0.07
+      }
+    ]
+  }
+}

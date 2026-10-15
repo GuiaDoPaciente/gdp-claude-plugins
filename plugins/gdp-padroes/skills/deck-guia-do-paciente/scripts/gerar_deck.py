@@ -1,0 +1,831 @@
+"""Gera um .pptx no KV do Guia do Paciente a partir de um envelope JSON.
+
+    python gerar_deck.py envelope.json [saida.pptx]
+
+O envelope lista slides, cada um com um `layout` do catálogo abaixo. Toda decisão de
+identidade (fontes, paletas, mosaicos, fotos, telas) mora aqui, para que o deck saia
+igual ao brand book de abril/2026 e ao site, sem depender de quem monta.
+
+Catálogo: capa, secao, foto_texto, editorial, passos, cards, perfis, produto, numeros,
+vidro, topicos, fecho. Campos de cada um em ../referencia/layouts.md.
+
+Marcação de texto: **forte** vira peso forte; ==destaque== vira a cor de destaque do
+fundo (lima no escuro e nos títulos grandes, amarelo no laranja).
+"""
+import json
+import math
+import os
+import random
+import re
+import sys
+
+from lxml import etree
+from PIL import Image, ImageFont
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
+from pptx.util import Emu, Pt
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.normpath(os.path.join(AQUI, '..', 'assets'))
+
+W, H, M = 13.333, 7.5, 0.65
+
+# ---------------------------------------------------------------- identidade
+
+# Fontes do brand book. Os pesos estáticos entram pelo nome de família que o
+# PowerPoint enxerga (name ID 1 do arquivo), não por atributo de peso.
+QUARK = 'GC Quark'                      # display: capa, palavras de seção, números
+INTER = 'Inter Tight'                   # corpo e interface
+INTER_L = 'Inter Tight Light'
+INTER_M = 'Inter Tight Medium'          # títulos, como no site
+INTER_SB = 'Inter Tight SemiBold'
+PLAYFAIR = 'Playfair Display'           # manchete editorial pontual
+PLAYFAIR_SB = 'Playfair Display SemiBold'
+
+NAVY = '171B33'
+NAVY_2 = '14152A'
+LIMA = '9FC418'          # lima do site; A1C518 no brand book
+AMARELO = 'F7EC3D'
+LARANJA = 'E45811'
+LARANJA_2 = 'EF8022'
+PAPEL = 'F5F4F2'         # fundo do site
+BRANCO = 'FFFFFF'
+CINZA = '6B6B6B'
+
+# Famílias de mosaico, tiradas das fills do PDF do brand book (págs. 1, 8, 10, 12, 20).
+FAMILIAS = {
+    'multicor': ['1A8D56', '4BA04F', '067571', '1A5786', '1E3666', '5A296F', '9F2D5E',
+                 'E45811', 'EF8022', 'FFFFFF'],
+    'verde': ['171A32', '0D4924', '0F7D36', '4FAD3B', 'C4CC03', 'FFFFFF'],
+    'quente': ['171B33', 'F8B637', 'DB7C26', 'D95729', 'C33026', 'FFFFFF'],
+    'azul': ['14152A', '24366F', '2F62AC', 'A1C518', 'CDCCCC', 'FFFFFF'],
+    'navy': ['171B33', '171B33', 'FFFFFF'],
+}
+# Fundo da faixa de seção por família, como nas páginas "cores" do brand book.
+FUNDO_SECAO = {'verde': '4FAD3B', 'quente': 'F8B637', 'azul': '171B33',
+               'multicor': 'EF8022', 'navy': '171B33'}
+
+
+def I(v):
+    return Emu(int(round(v * 914400)))
+
+
+def rgb(h):
+    return RGBColor.from_string(h)
+
+
+def asset(caminho, base=None):
+    if os.path.isabs(caminho) and os.path.exists(caminho):
+        return caminho
+    for raiz in filter(None, [base, ASSETS]):
+        p = os.path.normpath(os.path.join(raiz, caminho))
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(caminho)
+
+
+# ---------------------------------------------------------------- primitivas de forma
+
+def _sem_linha(sh):
+    sh.line.fill.background()
+    return sh
+
+
+def retangulo(sl, x, y, w, h, cor, alfa=None):
+    sh = sl.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(y), I(w), I(h))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = rgb(cor)
+    if alfa is not None:
+        set_alfa(sh, alfa)
+    sh.shadow.inherit = False
+    return _sem_linha(sh)
+
+
+def arredondado(sl, x, y, w, h, raio, cor=None, borda=None, esp=1.0, alfa=None):
+    sh = sl.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(y), I(w), I(h))
+    sh.adjustments[0] = min(0.5, raio / min(w, h))
+    if cor:
+        sh.fill.solid()
+        sh.fill.fore_color.rgb = rgb(cor)
+        if alfa is not None:
+            set_alfa(sh, alfa)
+    else:
+        sh.fill.background()
+    if borda:
+        sh.line.color.rgb = rgb(borda)
+        sh.line.width = Pt(esp)
+    else:
+        sh.line.fill.background()
+    sh.shadow.inherit = False
+    return sh
+
+
+def circulo(sl, x, y, d, cor=None, borda=None, esp=1.0):
+    sh = sl.shapes.add_shape(MSO_SHAPE.OVAL, I(x), I(y), I(d), I(d))
+    if cor:
+        sh.fill.solid()
+        sh.fill.fore_color.rgb = rgb(cor)
+    else:
+        sh.fill.background()
+    if borda:
+        sh.line.color.rgb = rgb(borda)
+        sh.line.width = Pt(esp)
+    else:
+        sh.line.fill.background()
+    sh.shadow.inherit = False
+    return sh
+
+
+def poligono(sl, pts, cor):
+    """Polígono em polegadas absolutas. Usado nos arcos do mosaico."""
+    fb = sl.shapes.build_freeform(I(pts[0][0]), I(pts[0][1]), scale=1.0)
+    fb.add_line_segments([(I(x), I(y)) for x, y in pts[1:]], close=True)
+    sh = fb.convert_to_shape()
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = rgb(cor)
+    sh.shadow.inherit = False
+    return _sem_linha(sh)
+
+
+def set_alfa(sh, alfa):
+    clr = sh.fill._xPr.find(qn('a:solidFill')).find(qn('a:srgbClr'))
+    for a in clr.findall(qn('a:alpha')):
+        clr.remove(a)
+    etree.SubElement(clr, qn('a:alpha')).set('val', str(int(alfa * 100000)))
+
+
+def cantos(sh, w, h, tl=0, tr=0, br=0, bl=0):
+    """Troca a geometria por um retângulo com raio próprio em cada canto.
+
+    É o recurso que dá às fotos o canto único e grande do brand book (pág. 2 e 7).
+    Funciona em forma e em imagem."""
+    Wd, Hd = int(w * 914400), int(h * 914400)
+    lim = min(Wd, Hd)
+    r = [min(int(v * 914400), lim) for v in (tl, tr, br, bl)]
+    p = []
+    p.append(f'<a:moveTo><a:pt x="{r[0]}" y="0"/></a:moveTo>')
+    p.append(f'<a:lnTo><a:pt x="{Wd - r[1]}" y="0"/></a:lnTo>')
+    if r[1]:
+        p.append(f'<a:arcTo wR="{r[1]}" hR="{r[1]}" stAng="16200000" swAng="5400000"/>')
+    p.append(f'<a:lnTo><a:pt x="{Wd}" y="{Hd - r[2]}"/></a:lnTo>')
+    if r[2]:
+        p.append(f'<a:arcTo wR="{r[2]}" hR="{r[2]}" stAng="0" swAng="5400000"/>')
+    p.append(f'<a:lnTo><a:pt x="{r[3]}" y="{Hd}"/></a:lnTo>')
+    if r[3]:
+        p.append(f'<a:arcTo wR="{r[3]}" hR="{r[3]}" stAng="5400000" swAng="5400000"/>')
+    p.append(f'<a:lnTo><a:pt x="0" y="{r[0]}"/></a:lnTo>')
+    if r[0]:
+        p.append(f'<a:arcTo wR="{r[0]}" hR="{r[0]}" stAng="10800000" swAng="5400000"/>')
+    p.append('<a:close/>')
+    xml = ('<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+           '<a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/>'
+           f'<a:pathLst><a:path w="{Wd}" h="{Hd}">{"".join(p)}</a:path></a:pathLst></a:custGeom>')
+    spPr = sh._element.spPr
+    velho = spPr.find(qn('a:prstGeom'))
+    novo = etree.fromstring(xml)
+    if velho is not None:
+        velho.addprevious(novo)
+        spPr.remove(velho)
+    else:
+        spPr.find(qn('a:xfrm')).addnext(novo)
+    return sh
+
+
+def sombra(sh, blur=0.35, dist=0.12, alfa=0.28):
+    spPr = sh._element.spPr
+    ef = etree.fromstring(
+        '<a:effectLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:outerShdw blurRad="{int(blur * 914400)}" dist="{int(dist * 914400)}" dir="5400000" '
+        'algn="t" rotWithShape="0"><a:srgbClr val="000000">'
+        f'<a:alpha val="{int(alfa * 100000)}"/></a:srgbClr></a:outerShdw></a:effectLst>')
+    for antigo in spPr.findall(qn('a:effectLst')):
+        spPr.remove(antigo)
+    ln = spPr.find(qn('a:ln'))
+    (ln.addnext(ef) if ln is not None else spPr.append(ef))
+    return sh
+
+
+def degrade(sh, cor='000000', de=0.0, ate=0.75, angulo=90):
+    """Degradê vertical de transparência, para rótulo legível sobre foto."""
+    spPr = sh._element.spPr
+    for tag in ('a:solidFill', 'a:noFill', 'a:gradFill'):
+        for e in spPr.findall(qn(tag)):
+            spPr.remove(e)
+    g = etree.fromstring(
+        '<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" rotWithShape="1">'
+        '<a:gsLst>'
+        f'<a:gs pos="0"><a:srgbClr val="{cor}"><a:alpha val="{int(de * 100000)}"/></a:srgbClr></a:gs>'
+        f'<a:gs pos="100000"><a:srgbClr val="{cor}"><a:alpha val="{int(ate * 100000)}"/></a:srgbClr></a:gs>'
+        f'</a:gsLst><a:lin ang="{angulo * 60000}" scaled="0"/></a:gradFill>')
+    geom = spPr.find(qn('a:custGeom'))
+    if geom is None:
+        geom = spPr.find(qn('a:prstGeom'))
+    geom.addnext(g)
+    return sh
+
+
+def seta(sl, x1, y1, x2, y2, cor, esp=1.5):
+    ln = sl.shapes.add_connector(1, I(x1), I(y1), I(x2), I(y2))
+    ln.line.color.rgb = rgb(cor)
+    ln.line.width = Pt(esp)
+    lnx = ln.line._get_or_add_ln()
+    etree.SubElement(lnx, qn('a:tailEnd')).attrib.update({'type': 'arrow', 'w': 'med', 'len': 'med'})
+    return ln
+
+
+def linha(sl, x1, y1, x2, y2, cor, esp=0.75, alfa=None):
+    ln = sl.shapes.add_connector(1, I(x1), I(y1), I(x2), I(y2))
+    ln.line.color.rgb = rgb(cor)
+    ln.line.width = Pt(esp)
+    if alfa is not None:
+        clr = ln.line._get_or_add_ln().find(qn('a:solidFill')).find(qn('a:srgbClr'))
+        etree.SubElement(clr, qn('a:alpha')).set('val', str(int(alfa * 100000)))
+    return ln
+
+
+# ---------------------------------------------------------------- texto
+
+_TOKENS = re.compile(r'(\*\*.+?\*\*|==.+?==)')
+
+
+def _rpr(run, fonte, tam, cor, negrito=False, track=0.0, contorno=None, esp_contorno=1.0, alfa=None):
+    f = run.font
+    f.name = fonte
+    f.size = Pt(tam)
+    f.bold = negrito
+    rPr = run._r.get_or_add_rPr()
+    if track:
+        rPr.set('spc', str(int(round(track * tam * 100))))
+    if contorno:
+        # letra vazada: só o traço, como as palavras gigantes do brand book
+        ln = etree.Element(qn('a:ln'), w=str(int(esp_contorno * 12700)))
+        sf = etree.SubElement(ln, qn('a:solidFill'))
+        etree.SubElement(sf, qn('a:srgbClr')).set('val', contorno)
+        rPr.insert(0, ln)
+        ln.addnext(etree.Element(qn('a:noFill')))
+    else:
+        f.color.rgb = rgb(cor)
+        if alfa is not None:
+            clr = rPr.find(qn('a:solidFill')).find(qn('a:srgbClr'))
+            etree.SubElement(clr, qn('a:alpha')).set('val', str(int(alfa * 100000)))
+
+
+def texto(sl, x, y, w, h, conteudo, fonte=INTER, tam=14, cor=NAVY, destaque=LIMA,
+          forte=None, alinh='l', ancora='t', entre=1.12, track=0.0, depois=0,
+          contorno=None, esp_contorno=1.0, quebra=True, maiusc=False, alfa=None):
+    """Caixa de texto com marcação **forte** e ==destaque==; '\\n' quebra parágrafo."""
+    tb = sl.shapes.add_textbox(I(x), I(y), I(w), I(h))
+    tf = tb.text_frame
+    tf.word_wrap = quebra
+    tf.auto_size = None
+    for lado in ('margin_left', 'margin_right', 'margin_top', 'margin_bottom'):
+        setattr(tf, lado, 0)
+    tf.vertical_anchor = {'t': MSO_ANCHOR.TOP, 'm': MSO_ANCHOR.MIDDLE, 'b': MSO_ANCHOR.BOTTOM}[ancora]
+    linhas = conteudo.split('\n') if isinstance(conteudo, str) else conteudo
+    for i, ln in enumerate(linhas):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = {'l': PP_ALIGN.LEFT, 'c': PP_ALIGN.CENTER, 'r': PP_ALIGN.RIGHT}[alinh]
+        p.line_spacing = entre
+        if depois:
+            p.space_after = Pt(depois)
+        for pedaco in _TOKENS.split(ln):
+            if not pedaco:
+                continue
+            fnt, neg, c = fonte, False, cor
+            if pedaco.startswith('=='):
+                pedaco, c = pedaco[2:-2], destaque
+            if pedaco.startswith('**') and pedaco.endswith('**') and len(pedaco) > 4:
+                pedaco = pedaco[2:-2]
+                if forte:
+                    fnt = forte
+                else:
+                    neg = True
+            if maiusc:
+                pedaco = pedaco.upper()
+            r = p.add_run()
+            r.text = pedaco
+            _rpr(r, fnt, tam, c, neg, track, contorno, esp_contorno, alfa)
+    return tb
+
+
+def largura_texto(txt, fonte_arquivo, tam_pt):
+    """Largura em polegadas, medida na fonte real quando ela está instalada."""
+    for pasta in (os.path.expanduser('~/Library/Fonts'), '/Library/Fonts',
+                  os.path.expanduser('~/.fonts'), '/usr/share/fonts'):
+        p = os.path.join(pasta, fonte_arquivo)
+        if os.path.exists(p):
+            f = ImageFont.truetype(p, 200)
+            return f.getlength(txt) / 200 * tam_pt / 72
+    return len(txt) * 0.62 * tam_pt / 72
+
+
+def etiqueta(sl, x, y, txt, cor=NAVY):
+    """Pílula vazada em caixa-alta: "COMO FUNCIONA" do site."""
+    tam = 11
+    w = largura_texto(txt.upper(), 'InterTight-Regular.ttf', tam) * 1.04 + 0.5
+    arredondado(sl, x, y, w, 0.40, 0.2, borda=cor, esp=0.9)
+    texto(sl, x, y, w, 0.40, txt, tam=tam, cor=cor, alinh='c', ancora='m', maiusc=True, track=0.02)
+    return w
+
+
+def numero_pagina(sl, n, cor=NAVY):
+    texto(sl, W - 1.15, H - 0.48, 0.6, 0.25, f'{n:02d}', fonte=QUARK, tam=10, cor=cor, alinh='r')
+
+
+def palavra_vazada(sl, palavra, cor, y_base=None, x=-0.12, tam_max=260, esp=1.0, alt_frac=0.92):
+    """Palavra gigante em GC Quark só com contorno, sangrando a borda."""
+    larg = largura_texto(palavra, 'gc-quark.otf', 100) / 100
+    tam = min(tam_max, (W + 0.3) / larg)
+    alt = tam / 72
+    y = (H if y_base is None else y_base) - alt * alt_frac
+    texto(sl, x, y, W + 2, alt * 1.3, palavra, fonte=QUARK, tam=tam, contorno=cor,
+          esp_contorno=esp, quebra=False, entre=0.9)
+    return tam
+
+
+def logo(sl, variante, x, y, w):
+    p = os.path.join(ASSETS, 'logo', f'{variante}.png')
+    with Image.open(p) as im:
+        h = w * im.height / im.width
+    sl.shapes.add_picture(p, I(x), I(y), I(w), I(h))
+    return h
+
+
+# ---------------------------------------------------------------- foto e telas
+
+def foto(sl, caminho, x, y, w, h, foco=(0.5, 0.5), base=None, **raios):
+    """Foto em modo cobrir, com foco e cantos próprios."""
+    p = asset(caminho, base)
+    pic = sl.shapes.add_picture(p, I(x), I(y), I(w), I(h))
+    with Image.open(p) as im:
+        ia = im.width / im.height
+    fa = w / h
+    if ia > fa:
+        vis = fa / ia
+        esq = min(max(foco[0] - vis / 2, 0), 1 - vis)
+        pic.crop_left, pic.crop_right = esq, 1 - vis - esq
+    else:
+        vis = ia / fa
+        topo = min(max(foco[1] - vis / 2, 0), 1 - vis)
+        pic.crop_top, pic.crop_bottom = topo, 1 - vis - topo
+    if any(raios.values()):
+        cantos(pic, w, h, **raios)
+    return pic
+
+
+def notebook(sl, x, y, w, tela):
+    """Notebook desenhado em forma nativa, com o print do site na tela."""
+    h = w * 0.64
+    corpo = arredondado(sl, x, y, w, h, 0.14, cor='1B1C22')
+    sombra(corpo, blur=0.5, dist=0.2, alfa=0.35)
+    b = w * 0.022
+    foto(sl, tela, x + b, y + b, w - 2 * b, h - 2 * b - w * 0.012, foco=(0.5, 0.0))
+    circulo(sl, x + w / 2 - 0.025, y + b * 0.3, 0.05, cor='3A3B44')
+    by = y + h
+    base = poligono(sl, [(x - w * 0.07, by), (x + w * 1.07, by), (x + w * 1.04, by + w * 0.035),
+                         (x - w * 0.04, by + w * 0.035)], 'C9CCD3')
+    sombra(base, blur=0.3, dist=0.1, alfa=0.3)
+    arredondado(sl, x + w * 0.42, by, w * 0.16, w * 0.012, 0.03, cor='A7ABB4')
+    return h + w * 0.035
+
+
+def celular(sl, x, y, w, tela):
+    """Celular desenhado em forma nativa, com o print mobile do site na tela."""
+    h = w * 2.05
+    corpo = arredondado(sl, x, y, w, h, w * 0.17, cor='111216')
+    sombra(corpo, blur=0.5, dist=0.2, alfa=0.4)
+    b = w * 0.045
+    sw, sh_ = w - 2 * b, h - 2 * b
+    topo = sw * 0.10
+    retangulo_tela = arredondado(sl, x + b, y + b, sw, sh_, w * 0.13, cor=PAPEL)
+    retangulo_tela.shadow.inherit = False
+    foto(sl, tela, x + b, y + b + topo, sw, sh_ - topo, foco=(0.5, 0.0),
+         tl=0, tr=0, br=w * 0.13, bl=w * 0.13)
+    arredondado(sl, x + w / 2 - w * 0.17, y + b + sw * 0.03, w * 0.34, w * 0.085, w * 0.04, cor='111216')
+    return h
+
+
+def barra_busca(sl, x, y, w, h=0.62):
+    """Barra de busca do site: o gesto central do produto, como elemento de interface."""
+    pill = arredondado(sl, x, y, w, h, h / 2, cor=BRANCO, borda=NAVY, esp=1.25)
+    sombra(pill, blur=0.4, dist=0.12, alfa=0.25)
+    d = h * 0.36
+    circulo(sl, x + h * 0.38, y + h / 2 - d / 2 - 0.02, d, borda=NAVY, esp=1.5)
+    linha(sl, x + h * 0.38 + d * 0.85, y + h / 2 + d * 0.32, x + h * 0.38 + d * 1.15,
+          y + h / 2 + d * 0.62, NAVY, esp=1.75)
+    bw = min(1.75, w * 0.36)
+    texto(sl, x + h * 0.95, y, w - bw - h * 1.1, h, 'Digite o nome do medicamento…',
+          tam=11, cor='8A8A8A', ancora='m', quebra=False)
+    arredondado(sl, x + w - bw - 0.07, y + 0.07, bw, h - 0.14, (h - 0.14) / 2, cor=LARANJA_2)
+    texto(sl, x + w - bw - 0.07, y + 0.07, bw, h - 0.14, 'BUSCAR AGORA  →', tam=10,
+          fonte=INTER_SB, cor=BRANCO, alinh='c', ancora='m', track=0.02)
+
+
+# ---------------------------------------------------------------- mosaico
+
+def mosaico(sl, x, y, w, colunas, linhas, familia='multicor', semente=1, grandes=None,
+            fundo_proibido=None):
+    """Mosaico geométrico do brand book: célula quadrada com fundo de uma cor e uma
+    forma de outra (quarto de círculo num canto ou meio círculo numa borda). A família
+    de cores dá o tom; a semente torna o desenho reprodutível."""
+    rnd = random.Random(semente)
+    cores = FAMILIAS[familia]
+    cel = w / colunas
+    escuras = [c for c in cores if c not in ('FFFFFF', 'CDCCCC', 'C4CC03', 'F8B637', 'A1C518')]
+    ocupado = set()
+    fundos = {}
+
+    def escolhe_fundo(r, c):
+        viz = {fundos.get((r - 1, c)), fundos.get((r, c - 1))}
+        op = [k for k in cores if k not in viz and k != fundo_proibido]
+        pesos = [0.45 if k == 'FFFFFF' else 1.0 for k in op]
+        return rnd.choices(op, pesos)[0]
+
+    def forma(cx, cy, s, fundo, grande=False):
+        op = [k for k in cores if k != fundo]
+        if grande:
+            op = [k for k in op if k != 'FFFFFF'] or op
+        if fundo == 'FFFFFF':
+            op = [k for k in op if k in escuras] or op
+        cor = rnd.choice(op)
+        tipo = rnd.choices(['quarto', 'meio', 'nada'], [0.62, 0.28, 0.10])[0]
+        n = 28
+        if tipo == 'quarto':
+            canto = rnd.choice(['tl', 'tr', 'bl', 'br'])
+            ox, oy = {'tl': (cx, cy), 'tr': (cx + s, cy), 'bl': (cx, cy + s), 'br': (cx + s, cy + s)}[canto]
+            a0 = {'tl': 0, 'tr': 90, 'br': 180, 'bl': 270}[canto]
+            pts = [(ox, oy)] + [(ox + s * math.cos(math.radians(a0 + 90 * i / n)),
+                                 oy + s * math.sin(math.radians(a0 + 90 * i / n))) for i in range(n + 1)]
+            poligono(sl, pts, cor)
+        elif tipo == 'meio':
+            borda = rnd.choice(['t', 'b', 'l', 'r'])
+            r = s / 2
+            ox, oy, a0 = {'b': (cx + r, cy + s, 180), 't': (cx + r, cy, 0),
+                          'l': (cx, cy + r, 270), 'r': (cx + s, cy + r, 90)}[borda]
+            pts = [(ox + r * math.cos(math.radians(a0 + 180 * i / (2 * n))),
+                    oy + r * math.sin(math.radians(a0 + 180 * i / (2 * n)))) for i in range(2 * n + 1)]
+            poligono(sl, pts, cor)
+
+    # células grandes (2x2), como o quarto de círculo laranja da capa do brand book
+    if grandes is None:
+        grandes = 1 if colunas * linhas >= 12 and linhas >= 2 else 0
+    for _ in range(grandes):
+        for _t in range(20):
+            r, c = rnd.randrange(0, linhas - 1), rnd.randrange(0, colunas - 1)
+            bloco = {(r, c), (r + 1, c), (r, c + 1), (r + 1, c + 1)}
+            if not bloco & ocupado:
+                ocupado |= bloco
+                f = escolhe_fundo(r, c)
+                if f == 'FFFFFF':
+                    f = rnd.choice([k for k in escuras if k != fundo_proibido])
+                for b in bloco:
+                    fundos[b] = f
+                retangulo(sl, x + c * cel, y + r * cel, 2 * cel, 2 * cel, f)
+                forma(x + c * cel, y + r * cel, 2 * cel, f, grande=True)
+                break
+    for r in range(linhas):
+        for c in range(colunas):
+            if (r, c) in ocupado:
+                continue
+            f = escolhe_fundo(r, c)
+            fundos[(r, c)] = f
+            retangulo(sl, x + c * cel, y + r * cel, cel, cel, f)
+            forma(x + c * cel, y + r * cel, cel, f)
+    return cel * linhas
+
+
+# ---------------------------------------------------------------- layouts
+
+def fundo(sl, cor):
+    f = sl.background.fill
+    f.solid()
+    f.fore_color.rgb = rgb(cor)
+
+
+def L_capa(sl, d, ctx):
+    fundo(sl, BRANCO)
+    texto(sl, M, 0.5, 8.4, 1.95, d['titulo'], fonte=QUARK, tam=d.get('tam', 60), entre=0.9,
+          track=-0.02, ancora='b')
+    if d.get('subtitulo'):
+        texto(sl, M, 2.5, 8.4, 0.45, d['subtitulo'], tam=17, fonte=INTER_L, cor=NAVY)
+    logo(sl, 'logo-navy', 9.75, 0.62, 2.6)
+    meta = [v for v in (d.get('data'), d.get('autor')) if v]
+    if meta:
+        texto(sl, 10.5, 1.62, 2.4, 0.8, '\n'.join(meta), tam=11, cor=NAVY, entre=1.25)
+    cel = W / 9
+    mosaico(sl, 0, H - 3 * cel, W, 9, 3, d.get('familia', 'multicor'), ctx['semente'])
+
+
+def L_secao(sl, d, ctx):
+    fam = d.get('familia', 'verde')
+    cor = FUNDO_SECAO[fam]
+    fundo(sl, cor)
+    escuro = cor in (NAVY, NAVY_2)
+    cel = W / 8
+    alt = mosaico(sl, 0, 0, W, 8, 2, fam, ctx['semente'], grandes=0, fundo_proibido=cor)
+    tc = BRANCO if escuro else NAVY
+    if d.get('numero'):
+        texto(sl, M, alt + 0.38, 0.8, 0.4, d['numero'], fonte=QUARK, tam=16, cor=tc)
+    texto(sl, M + 0.75, alt + 0.3, 9.5, 0.55, d.get('titulo', ''), fonte=INTER_M, tam=24, cor=tc,
+          track=-0.02)
+    palavra_vazada(sl, d.get('palavra', d.get('titulo', '')).lower(),
+                   '8A8FA8' if escuro else BRANCO, tam_max=230)
+    ctx['cor_num'] = tc
+
+
+def L_foto_texto(sl, d, ctx):
+    fundo(sl, BRANCO)
+    esq = d.get('lado', 'esquerda') == 'esquerda'
+    fw = 6.0
+    if esq:
+        foto(sl, d['foto'], 0, 0, fw, H, foco=tuple(d.get('foco', (0.5, 0.5))), base=ctx['base'], br=2.9)
+        tx = fw + 0.75
+    else:
+        foto(sl, d['foto'], W - fw, 0, fw, H, foco=tuple(d.get('foco', (0.5, 0.5))), base=ctx['base'], bl=2.9)
+        tx = M
+    tw = W - fw - 0.75 - M
+    y = 1.15
+    if d.get('palavra'):
+        palavra_vazada(sl, d['palavra'], NAVY, y_base=1.95, tam_max=150, esp=0.9, alt_frac=0.78)
+        y = 2.25
+    if d.get('etiqueta'):
+        etiqueta(sl, tx, y, d['etiqueta'])
+        y += 0.65
+    texto(sl, tx, y, tw, 1.9, d['titulo'], fonte=INTER_M, tam=d.get('tam', 32), entre=1.02,
+          track=-0.03, forte=INTER_SB, destaque=d.get('destaque', LIMA), ancora='t')
+    y += 0.55 * len(d['titulo']) / 30 * (d.get('tam', 32) / 32) + 0.9
+    y = max(y, 3.4 if not d.get('palavra') else 4.3)
+    if d.get('texto'):
+        texto(sl, tx, y, tw, 1.6, d['texto'], tam=14.5, entre=1.3, forte=INTER_SB)
+        y += 1.35
+    for item in d.get('itens', []):
+        circulo(sl, tx, y + 0.09, 0.13, cor=LIMA)
+        texto(sl, tx + 0.32, y, tw - 0.32, 0.45, item, tam=13.5, entre=1.2, forte=INTER_SB)
+        y += 0.46
+
+
+def L_editorial(sl, d, ctx):
+    fundo(sl, NAVY)
+    mw = 6.13
+    cel = mw / 4
+    mosaico(sl, W - mw, H - 4 * cel, mw, 4, 4, d.get('familia', 'multicor'), ctx['semente'],
+            grandes=1, fundo_proibido=NAVY)
+    x = M
+    if d.get('seta', True):
+        texto(sl, x, 2.0, 0.6, 0.8, '↓', tam=34, cor=BRANCO, fonte=INTER_L)
+        x += 0.7
+    texto(sl, x, 1.95, W - mw - x - 0.5, 3.4, d['frase'], fonte=PLAYFAIR, tam=d.get('tam', 40),
+          cor=BRANCO, entre=1.0, forte=PLAYFAIR_SB, destaque=LIMA)
+    if d.get('apoio'):
+        texto(sl, x, 5.45, W - mw - x - 0.6, 1.2, d['apoio'], tam=14, cor=BRANCO, alfa=0.8, entre=1.3)
+    ctx['cor_num'] = BRANCO
+
+
+def L_passos(sl, d, ctx):
+    fundo(sl, PAPEL)
+    if d.get('etiqueta'):
+        etiqueta(sl, M, 0.55, d['etiqueta'])
+    texto(sl, M, 1.12, W - 2 * M, 0.9, d['titulo'], fonte=INTER_L, tam=38, track=-0.03,
+          forte=INTER_SB, destaque=LIMA)
+    ps = d['passos']
+    n = len(ps)
+    gap = 0.2
+    cw = (W - 2 * M - gap * (n - 1)) / n
+    y, ch = 2.45, 4.45
+    alvo = d.get('destaque', n - 1)
+    for i, p in enumerate(ps):
+        x = M + i * (cw + gap)
+        on = i == alvo
+        card = arredondado(sl, x, y, cw, ch, 0.28, cor=BRANCO, borda=LIMA if on else None, esp=2.25)
+        sombra(card, blur=0.25, dist=0.04, alfa=0.08)
+        d0 = 0.92
+        circulo(sl, x + 0.22, y + 0.25, d0, cor=NAVY if on else BRANCO, borda=None if on else LIMA, esp=1.75)
+        texto(sl, x + 0.22, y + 0.25, d0, d0, str(i + 1), fonte=QUARK, tam=26,
+              cor=BRANCO if on else NAVY, alinh='c', ancora='m')
+        circulo(sl, x + 0.14, y + 0.17, 0.3, cor=LIMA)
+        texto(sl, x + 0.14, y + 0.17, 0.3, 0.3, str(i + 1), fonte=INTER_SB, tam=10, alinh='c', ancora='m')
+        if i < n - 1:
+            seta(sl, x + 0.22 + d0 + 0.25, y + 0.25 + d0 / 2, x + cw - 0.22, y + 0.25 + d0 / 2, LIMA, 1.75)
+        arredondado(sl, x + 0.14, y + 1.5, cw - 0.28, ch - 1.64, 0.2, cor=PAPEL)
+        tt = 16.5 if n <= 4 else 15.5
+        texto(sl, x + 0.3, y + 1.72, cw - 0.6, 0.8, p['titulo'], fonte=INTER_SB, tam=tt, entre=1.05)
+        texto(sl, x + 0.3, y + 2.5, cw - 0.6, 1.8, p.get('texto', ''), tam=12.5 if n <= 4 else 11.5, entre=1.25)
+
+
+def L_cards(sl, d, ctx):
+    cor = d.get('fundo', LARANJA)
+    fundo(sl, cor)
+    texto(sl, M, 0.6, W - 2 * M, 1.0, d['titulo'], fonte=INTER_L, tam=38, cor=BRANCO, track=-0.03,
+          forte=INTER_SB, destaque=AMARELO)
+    cs = d['cards']
+    n = len(cs)
+    gap = 0.22
+    cw = (W - 2 * M - gap * (n - 1)) / n
+    y, ch = 1.95, 4.95
+    for i, c in enumerate(cs):
+        x = M + i * (cw + gap)
+        arredondado(sl, x, y, cw, ch, 0.3, cor=BRANCO)
+        fw, fh = min(2.45, cw * 0.62), 2.05
+        if c.get('foto'):
+            fundo_foto = retangulo(sl, x, y, fw + 0.22, fh + 0.22, LARANJA_2)
+            cantos(fundo_foto, fw + 0.22, fh + 0.22, tl=0.3, br=1.25)
+            foto(sl, c['foto'], x, y, fw, fh, foco=tuple(c.get('foco', (0.5, 0.4))), base=ctx['base'],
+                 tl=0.3, br=1.1)
+            ty = y + fh + 0.45
+        else:
+            ty = y + 0.45
+        texto(sl, x + 0.38, ty, cw - 0.76, 0.9, c['titulo'], fonte=INTER_SB, tam=18.5, entre=1.05)
+        texto(sl, x + 0.38, ty + 0.85, cw - 0.76, ch - (ty - y) - 1.0, c.get('texto', ''), tam=12.5, entre=1.3)
+    ctx['cor_num'] = BRANCO
+
+
+def L_perfis(sl, d, ctx):
+    fundo(sl, BRANCO)
+    if d.get('etiqueta'):
+        etiqueta(sl, M, 0.5, d['etiqueta'])
+    texto(sl, M, 1.05, 9, 1.4, d['titulo'], fonte=INTER_L, tam=36, entre=1.0, track=-0.03,
+          forte=INTER_SB, destaque=LIMA)
+    ps = d['perfis']
+    n = len(ps)
+    gap = 0.3
+    cw = (W - 2 * M - gap * (n - 1)) / n
+    y, ch = 2.62, 4.4
+    alvo = d.get('destaque')
+    for i, p in enumerate(ps):
+        x = M + i * (cw + gap)
+        on = i == alvo
+        if on:
+            arredondado(sl, x - 0.1, y - 0.1, cw + 0.2, ch + 0.2, 0.3, cor=LIMA)
+        foto(sl, p['foto'], x, y, cw, ch, foco=tuple(p.get('foco', (0.5, 0.4))), base=ctx['base'],
+             tl=0.2, tr=0.2, br=0.2, bl=0.2)
+        if on:
+            ph = 1.95
+            painel = arredondado(sl, x + 0.12, y + ch - ph - 0.12, cw - 0.24, ph, 0.18, cor=BRANCO, alfa=0.88)
+            texto(sl, x + 0.3, y + ch - ph + 0.05, cw - 0.6, 0.8, p['rotulo'], fonte=INTER_SB, tam=14.5,
+                  entre=1.05)
+            texto(sl, x + 0.3, y + ch - ph + 0.85, cw - 0.6, 1.0, p.get('texto', ''), tam=11, entre=1.25)
+        else:
+            g = retangulo(sl, x, y + ch * 0.45, cw, ch * 0.55, '000000')
+            cantos(g, cw, ch * 0.55, br=0.2, bl=0.2)
+            degrade(g, '000000', 0.0, 0.78)
+            texto(sl, x + 0.25, y + ch - 1.0, cw - 0.5, 0.8, p['rotulo'], fonte=INTER_M, tam=16,
+                  cor=BRANCO, ancora='b', entre=1.05)
+
+
+def L_produto(sl, d, ctx):
+    fundo(sl, NAVY)
+    # grade técnica, sutil: a pegada tech mora no fundo, não no texto
+    for i in range(1, 14):
+        linha(sl, i, 0, i, H, BRANCO, 0.5, alfa=0.05)
+    for j in range(1, 8):
+        linha(sl, 0, j, W, j, BRANCO, 0.5, alfa=0.05)
+    for (gx, gy) in d.get('nos', [(6, 1), (12, 7), (6, 6)]):
+        circulo(sl, gx - 0.05, gy - 0.05, 0.1, cor=LIMA)
+    tw = 5.0
+    y = 0.95
+    if d.get('etiqueta'):
+        etiqueta(sl, M, y, d['etiqueta'], cor=BRANCO)
+        y += 0.68
+    texto(sl, M, y, tw, 2.1, d['titulo'], fonte=INTER_M, tam=d.get('tam', 32), cor=BRANCO, entre=1.02,
+          track=-0.03, forte=INTER_SB, destaque=LIMA)
+    y += 2.1
+    if d.get('texto'):
+        texto(sl, M, y, tw, 1.3, d['texto'], tam=14, cor=BRANCO, alfa=0.82, entre=1.3)
+        y += 1.25
+    for item in d.get('itens', []):
+        circulo(sl, M, y + 0.06, 0.2, borda=LIMA, esp=1.25)
+        texto(sl, M, y + 0.06, 0.2, 0.2, '✓', tam=8, cor=LIMA, alinh='c', ancora='m')
+        texto(sl, M + 0.36, y, tw - 0.36, 0.42, item, tam=13, cor=BRANCO, entre=1.15, forte=INTER_SB)
+        y += 0.44
+    disp = d.get('dispositivos', 'ambos')
+    tela_d = d.get('tela_desktop', 'site/home-desktop.jpg')
+    tela_m = d.get('tela_mobile', 'site/home-mobile.png')
+    if disp in ('ambos', 'notebook'):
+        notebook(sl, 6.25, 1.05, 6.3, tela_d)
+    if disp in ('ambos', 'celular'):
+        cx = 11.15 if disp == 'ambos' else 8.6
+        celular(sl, cx, 2.75 if disp == 'ambos' else 0.9, 1.72 if disp == 'ambos' else 2.75, tela_m)
+    if d.get('busca', True):
+        barra_busca(sl, 5.75, 5.95, 5.0)
+    ctx['cor_num'] = BRANCO
+
+
+def L_numeros(sl, d, ctx):
+    fundo(sl, BRANCO)
+    cel = 1.5
+    mosaico(sl, W - cel, 0, cel, 1, 5, d.get('familia', 'verde'), ctx['semente'], grandes=0)
+    aw = W - cel - M - 0.6
+    y = 0.6
+    if d.get('etiqueta'):
+        etiqueta(sl, M, y, d['etiqueta'])
+        y += 0.62
+    texto(sl, M, y, aw, 1.5, d['titulo'], fonte=INTER_L, tam=34, entre=1.02, track=-0.03,
+          forte=INTER_SB, destaque=LIMA)
+    ns = d['numeros']
+    n = len(ns)
+    gap = 0.35
+    cw = (aw - gap * (n - 1)) / n
+    for i, v in enumerate(ns):
+        x = M + i * (cw + gap)
+        texto(sl, x, 3.0, cw, 1.3, v['valor'], fonte=QUARK, tam=d.get('tam_valor', 58), entre=0.9,
+              ancora='b', quebra=False)
+        retangulo(sl, x, 4.5, 0.7, 0.08, LIMA)
+        texto(sl, x, 4.8, cw - 0.1, 1.5, v['rotulo'], tam=14, entre=1.3, forte=INTER_SB)
+    if d.get('fonte'):
+        texto(sl, M, H - 0.6, aw, 0.35, 'Fonte: ' + d['fonte'], tam=9.5, cor=CINZA, entre=1.2)
+
+
+def L_vidro(sl, d, ctx):
+    foto(sl, d['foto'], 0, 0, W, H, foco=tuple(d.get('foco', (0.5, 0.4))), base=ctx['base'])
+    fam = FAMILIAS[d.get('familia', 'azul')]
+    camadas = [c for c in fam if c not in ('FFFFFF',)][1:4]
+    x, y, w0, h = M, H - 3.35, 5.6, 2.8
+    for k, c in reversed(list(enumerate(camadas, start=1))):
+        arredondado(sl, x, y, w0 + k * 0.95, h, 0.3, cor=c, alfa=0.62)
+    arredondado(sl, x, y, w0, h, 0.3, cor=NAVY, alfa=0.82)
+    logo(sl, 'logo-lima-branco', x + 0.4, y + 0.38, 1.9)
+    texto(sl, x + 0.4, y + 1.2, w0 - 0.8, 0.6, d['titulo'], fonte=INTER_M, tam=20, cor=BRANCO,
+          entre=1.05, track=-0.02, destaque=LIMA)
+    if d.get('texto'):
+        texto(sl, x + 0.4, y + 1.78, w0 - 0.8, 0.9, d['texto'], tam=12.5, cor=BRANCO, entre=1.3)
+    ctx['cor_num'] = BRANCO
+
+
+def L_topicos(sl, d, ctx):
+    fundo(sl, PAPEL)
+    lw = 5.0
+    y = 0.95
+    if d.get('etiqueta'):
+        etiqueta(sl, M, y, d['etiqueta'])
+        y += 0.68
+    texto(sl, M, y, lw, 2.4, d['titulo'], fonte=INTER_M, tam=32, entre=1.02, track=-0.03,
+          forte=INTER_SB, destaque=LIMA)
+    if d.get('foto'):
+        foto(sl, d['foto'], M, 3.75, lw, 3.1, foco=tuple(d.get('foco', (0.5, 0.5))), base=ctx['base'],
+             tl=0.25, tr=1.3, br=0.25, bl=0.25)
+    elif d.get('texto'):
+        texto(sl, M, 3.9, lw, 2.5, d['texto'], tam=14.5, entre=1.3)
+    px = M + lw + 0.6
+    painel = retangulo(sl, px, 0, W - px, H, NAVY)
+    cantos(painel, W - px, H, tl=0.6)
+    ts = d['topicos']
+    n = len(ts)
+    passo = (H - 1.6) / n
+    for i, t in enumerate(ts):
+        ty = 0.85 + i * passo
+        texto(sl, px + 0.6, ty - 0.05, 1.0, 0.8, f'{i + 1:02d}', fonte=QUARK, tam=30, cor=LIMA)
+        texto(sl, px + 1.7, ty, W - px - 2.4, 0.5, t['titulo'], fonte=INTER_SB, tam=18.5, cor=BRANCO, entre=1.05)
+        texto(sl, px + 1.7, ty + 0.5, W - px - 2.4, passo - 0.7, t.get('texto', ''), tam=13, cor=BRANCO,
+              alfa=0.82, entre=1.3)
+        if i < n - 1:
+            linha(sl, px + 0.6, ty + passo - 0.22, W - 0.7, ty + passo - 0.22, BRANCO, 0.5, alfa=0.18)
+    ctx['cor_num'] = BRANCO
+
+
+def L_fecho(sl, d, ctx):
+    fundo(sl, BRANCO)
+    cel = W / 9
+    mosaico(sl, 0, 0, W, 9, 2, d.get('familia', 'navy'), ctx['semente'], grandes=0)
+    texto(sl, M, 3.65, 7.5, 1.6, d.get('palavra', 'Obrigado.'), fonte=QUARK, tam=84, track=-0.02,
+          ancora='b')
+    linhas = d.get('contato', [])
+    if linhas:
+        texto(sl, 8.6, 4.15, 4.2, 1.8, '\n'.join(linhas), tam=13.5, entre=1.45, forte=INTER_SB)
+    logo(sl, 'logo-navy', M, 6.35, 1.9)
+    texto(sl, 8.6, 6.55, 4.2, 0.3, d.get('dominio', 'guiadopaciente.com.br'), tam=11, cor=CINZA)
+
+
+LAYOUTS = {k[2:]: v for k, v in globals().items() if k.startswith('L_')}
+
+
+def gerar(env, saida, base=None):
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = I(W), I(H)
+    vazio = prs.slide_layouts[6]
+    for i, d in enumerate(env['slides'], start=1):
+        sl = prs.slides.add_slide(vazio)
+        ctx = {'semente': d.get('semente', i * 7 + 3), 'base': base, 'cor_num': NAVY}
+        lay = d['layout']
+        if lay not in LAYOUTS:
+            raise SystemExit(f'layout desconhecido: {lay}. Use um de: {", ".join(sorted(LAYOUTS))}')
+        LAYOUTS[lay](sl, d, ctx)
+        if lay not in ('capa',) and d.get('numerar', True):
+            numero_pagina(sl, i, ctx['cor_num'])
+        if d.get('notas'):
+            sl.notes_slide.notes_text_frame.text = d['notas']
+    prs.core_properties.title = env.get('titulo', 'Guia do Paciente')
+    prs.core_properties.author = env.get('autor', 'Guia do Paciente')
+    prs.save(saida)
+    return saida
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    caminho = sys.argv[1]
+    env = json.load(open(caminho, encoding='utf-8'))
+    saida = sys.argv[2] if len(sys.argv) > 2 else env.get('saida', 'deck-guia-do-paciente.pptx')
+    print(gerar(env, saida, base=os.path.dirname(os.path.abspath(caminho))))

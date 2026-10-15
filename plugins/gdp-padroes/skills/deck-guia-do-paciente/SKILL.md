@@ -1,37 +1,132 @@
 ---
 name: deck-guia-do-paciente
 description: >-
-  Monta ou revisa apresentações do Guia do Paciente sobre o template institucional
-  da marca. Use quando pedirem deck, slides, apresentação ou pptx do Guia do
-  Paciente ou do GDP, quando mencionarem o template institucional, a moldura de
-  canto arredondado, ou quando colarem conteúdo pedindo para virar slide da marca.
+  Monta ou revisa apresentações do Guia do Paciente no KV do brand book (abril/2026)
+  e do site: mosaicos geométricos coloridos, GC Quark, Inter Tight e Playfair Display,
+  fotos de momentos reais de acesso a medicamento e telas com o print do site. Use
+  quando pedirem deck, slides, apresentação ou pptx do Guia do Paciente ou do GDP,
+  quando mencionarem o KV, o brand book ou o template institucional, ou quando colarem
+  conteúdo pedindo para virar slide da marca.
 ---
 
 # deck-guia-do-paciente
 
 Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
-e `${CLAUDE_PLUGIN_ROOT}/contexto/sistema-visual.md`, que traz a gramática das 18 páginas.
+(tom e vocabulário) e `${CLAUDE_PLUGIN_ROOT}/contexto/sistema-visual.md`, seção
+**KV do brand book**, que é a autoridade visual deste deck.
 
 ## ENTRADAS
 
-- Template `Guia do Paciente PPT Presentation.pptx`, 18 slides. Não versionado aqui
-  (12 MB): peça o caminho. Tema para quadro avulso em `${CLAUDE_PLUGIN_ROOT}/temas/`.
+- O conteúdo: o que a apresentação precisa dizer, para quem e para decidir o quê.
+- Fotos novas, se houver. As que já vêm com o plugin estão no catálogo abaixo.
+- Fontes instaladas na máquina que gera **e** na que apresenta: **GC Quark** (licença
+  comercial da Glyphonic, não versionada aqui: peça o arquivo ao time de marca),
+  **Inter Tight** e **Playfair Display** (Google Fonts). Sem elas o PowerPoint troca
+  por uma fonte de sistema e o KV some. Cheque com `ls ~/Library/Fonts | grep -iE
+  "quark|intertight|playfair"` antes de gerar.
 
 ## SAÍDAS
 
-- `.pptx` preenchido a partir do template, duplicando a página cuja função bate com o
-  que se quer dizer.
+- `.pptx` gerado por `scripts/gerar_deck.py` a partir de um envelope JSON. Formas
+  nativas e editáveis: o mosaico, os cartões e os aparelhos são shapes, não imagens.
+- Uma prévia renderizada, conferida slide a slide, antes de entregar (ver FLUXO).
+
+## FLUXO
+
+1. **Narrativa primeiro, layout depois.** Com o `rumbo-core` instalado, rode o fluxo
+   de narrativa do `rumbo-deck` (arco, uma ideia por slide, título que afirma). Sem
+   ele, escreva o arco você mesmo e diga isso ao usuário.
+2. **Escolha um layout por slide** em `referencia/layouts.md`. O catálogo existe para
+   que ninguém invente slide fora do KV. Se nenhum serve, diga qual falta, não improvise.
+3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json`. Caminho de foto e de
+   print é relativo a `assets/` ou ao próprio envelope.
+4. **Gere:**
+   ```bash
+   python3 -m venv /tmp/gdp-deck && /tmp/gdp-deck/bin/pip install -q -r "${CLAUDE_SKILL_DIR}/scripts/requirements.txt"
+   /tmp/gdp-deck/bin/python "${CLAUDE_SKILL_DIR}/scripts/gerar_deck.py" envelope.json saida.pptx
+   ```
+5. **Confira a prévia.** No Mac com PowerPoint, exporte para PDF por AppleScript
+   (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
+   `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em
+   mais linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de
+   aparecer `GCQuark`, `InterTight` e `PlayfairDisplay`).
+
+## O KV, em regras que o gerador já aplica e que o envelope não pode furar
+
+**Tipografia, na hierarquia do brand book:**
+
+| Fonte | Papel | Onde entra |
+|---|---|---|
+| GC Quark | Display da marca, a voz mais forte | Título da capa, palavra vazada gigante de seção, "Obrigado.", números de destaque, numeração de página |
+| Inter Tight | Texto e títulos de conteúdo, como no site | Títulos (Light/Medium com trecho em SemiBold), corpo, etiquetas em pílula |
+| Playfair Display | Manchete editorial pontual | Só no layout `editorial`: frase de virada, manifesto, "Veja como funciona:" |
+
+Playfair aparece no máximo em um ou dois slides por deck. Se aparecer em todo slide,
+deixa de ser destaque. GC Quark nunca vai em parágrafo.
+
+**Mosaicos.** Grade de células quadradas, cada uma com fundo de uma cor e um quarto ou
+meio círculo de outra, nas famílias do brand book: `multicor` (capa, editorial),
+`verde`, `quente`, `azul` e `navy` (fecho). Uma família por slide. A `semente` do
+slide fixa o desenho; troque-a se o sorteio sair desequilibrado.
+
+**Cor.** Navy `#171B33` é a base escura de todas as famílias. Lima `#9FC418` destaca
+trecho de título, sobre navy ou em corpo grande (32 pt ou mais) sobre branco, como no
+site. Em texto pequeno sobre branco, lima não passa contraste: use navy em SemiBold.
+Laranja é fundo de seção ou botão, nunca texto.
+
+**Fotos: momento de uso, não sorriso de banco de imagem.** Toda foto mostra um dos
+momentos em que o Guia entra: a consulta, a receita, o medicamento na mão, o cuidador
+junto do paciente, o paciente consultando o Guia na tela. Foto de gente sorrindo para a
+câmera sem nada desses momentos não entra. Se faltar foto do momento certo, use um
+layout sem foto (`passos`, `numeros`, `editorial`, `produto`) em vez de forçar.
+
+**Telas mostram o Guia.** Toda tela de celular ou computador que aparece, desenhada ou
+fotografada, mostra o print do site em `assets/site/`. Aparelho desenhado: o layout
+`produto` já faz. Aparelho em foto nova: rode `scripts/aplicar_tela.py` com os quatro
+cantos da tela (ver o preset em `scripts/telas.json`) antes de usar a foto.
+
+**Pegada tech.** Vem do produto, não de clichê: aparelhos com o site, a barra de busca
+"Digite o nome do medicamento… / BUSCAR AGORA", a grade fina sobre navy e os pontos
+lima. Nada de circuito, holograma ou código na tela.
+
+## Catálogo de fotos (`assets/fotos/`)
+
+| Arquivo | Momento | Bom para |
+|---|---|---|
+| `consultorio-medico-paciente.jpg` | Profissional de saúde anota na prancheta, paciente em primeiro plano | Diagnóstico, receita, relação médico-paciente |
+| `medicamento-cartela.jpg` | Mãos segurando cartelas de comprimido | Medicamento, uso contínuo, custo do tratamento |
+| `cuidador-paciente-celular.jpg` | Casal idoso, um cuida do outro, celular na mão | Cuidador, apoio, família |
+| `paciente-consultando-guia.jpg` | Mão com celular na home do Guia, notebook com o site ao fundo | Produto, busca, tecnologia |
+| `parceria-reuniao.jpg` | Aperto de mão em reunião com equipe de saúde | **Só** parceria, indústria, B2B. Nunca para falar do paciente |
+
+`_base/` guarda a foto original antes da troca de tela; não use direto no deck.
+
+## Prints do site (`assets/site/`)
+
+`home-desktop.jpg`, `home-mobile.png` (home inteira até "Como funciona"),
+`como-funciona.jpg`, `para-quem-e.jpg`, `por-que-confiar.jpg`. Quando o site mudar,
+troque os arquivos mantendo os nomes e rode `python aplicar_tela.py --preset
+paciente-consultando-guia` para refazer a foto composta.
+
+## Logo (`assets/logo/`)
+
+Vetor extraído do próprio brand book: `logo-navy` (fundo claro), `logo-branco`,
+`logo-lima-branco` (fundo escuro, como nos cartões de vidro), `logo-lima-navy` e o
+símbolo isolado em três cores. Respiro mínimo de 24 px na proporção do brand book.
 
 ## DESVIOS
 
-- **Este deck é preenchido, não gerado.** A identidade está em imagens full-bleed e
-  formas do Google Slides, não em vetor reproduzível. O motor `base.js` do `rumbo-deck`
-  só entra para um quadro avulso, colado dentro do template.
-- Antes de montar, cheque as três armadilhas de `sistema-visual.md`: sub-título acima
-  do título, a moldura que não se mexe, e a ausência de linha de fonte e etiqueta de
-  quadro que o método exige em slide com número.
+- **Vocabulário do paciente vale no slide.** Deck que sai para fora segue o de-para do
+  `perfil.md` ("Gratuito pelo SUS", "Grátis na farmácia", "Pelo seu convênio").
+  Deck interno de governança pode usar os nomes técnicos.
+- **Número leva fonte.** O layout `numeros` tem campo `fonte` e ele é obrigatório:
+  número de preço, cobertura ou disponibilidade sem origem não sai.
+- **O template institucional de 18 páginas** (`Guia do Paciente PPT Presentation.pptx`)
+  usa a paleta e a gramática anteriores ao brand book de abril/2026. Use só se pedirem
+  explicitamente aquele arquivo; a gramática dele continua em `sistema-visual.md`.
 
 ## DELEGAÇÃO
 
-Carregue a skill `rumbo-deck` e execute o fluxo dela com o binding acima. Onde o método
-conflitar com este arquivo, **este arquivo vence**.
+Carregue a skill `rumbo-deck` para a narrativa e execute o fluxo dela com o binding
+acima. A produção visual é sempre a deste arquivo. Onde o método conflitar com este
+arquivo, **este arquivo vence**.

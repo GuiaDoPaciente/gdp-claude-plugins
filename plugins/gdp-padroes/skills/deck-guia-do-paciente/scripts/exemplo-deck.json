@@ -1,0 +1,114 @@
+{
+  "titulo": "Guia do Paciente · Apresentação institucional",
+  "autor": "Guia do Paciente",
+  "saida": "exemplo-deck.pptx",
+  "slides": [
+    {
+      "layout": "capa",
+      "titulo": "Apresentação\ninstitucional",
+      "subtitulo": "O melhor caminho para encontrar seu medicamento",
+      "data": "Outubro 2026",
+      "autor": "guiadopaciente.com.br",
+      "familia": "multicor"
+    },
+    {
+      "layout": "foto_texto",
+      "foto": "fotos/consultorio-medico-paciente.jpg",
+      "foco": [0.38, 0.5],
+      "etiqueta": "O problema",
+      "titulo": "A receita sai do consultório. ==O caminho até o remédio,== não.",
+      "texto": "Quem recebe uma prescrição raramente sabe que o mesmo medicamento pode vir **gratuito pelo SUS**, **grátis na farmácia**, com desconto ou pelo convênio.",
+      "itens": ["Informação espalhada em fontes oficiais", "Regras diferentes para cada via de acesso"]
+    },
+    {
+      "layout": "secao",
+      "numero": "01",
+      "titulo": "Como o Guia funciona",
+      "palavra": "jornada",
+      "familia": "verde"
+    },
+    {
+      "layout": "passos",
+      "etiqueta": "Como funciona",
+      "titulo": "Simples. **Rápido.** ==**Sem burocracia.**==",
+      "passos": [
+        {"titulo": "Você faz a busca", "texto": "Digite o nome comercial ou o princípio ativo do medicamento."},
+        {"titulo": "Mapeamos os caminhos", "texto": "Gratuito pelo SUS, grátis na farmácia, pelo seu convênio, desconto na farmácia e apoio gratuito ao tratamento."},
+        {"titulo": "Comparamos as opções", "texto": "Cobertura, documentação e locais mais próximos."},
+        {"titulo": "Você decide", "texto": "Informação clara, confiável e independente."},
+        {"titulo": "E acessa o seu medicamento", "texto": "Com segurança e menos burocracia."}
+      ]
+    },
+    {
+      "layout": "produto",
+      "etiqueta": "O produto",
+      "titulo": "Uma busca. ==Todas as vias de acesso.==",
+      "texto": "O paciente digita o medicamento e o CEP. O Guia devolve o caminho mais barato ou mais rápido perto dele.",
+      "itens": ["Fontes oficiais monitoradas", "Resultado por localização", "Funciona no celular e no computador"]
+    },
+    {
+      "layout": "perfis",
+      "etiqueta": "Para quem é",
+      "titulo": "Para cada paciente,\n==**o melhor caminho**==",
+      "destaque": 2,
+      "perfis": [
+        {"foto": "fotos/consultorio-medico-paciente.jpg", "foco": [0.4, 0.5], "rotulo": "Recém-diagnosticado"},
+        {"foto": "fotos/medicamento-cartela.jpg", "foco": [0.6, 0.5], "rotulo": "Paciente com condição crônica"},
+        {"foto": "fotos/paciente-consultando-guia.jpg", "foco": [0.45, 0.45], "rotulo": "Medicamento de alto custo", "texto": "Biológicos, oncológicos ou de uso contínuo com cobertura parcial ou completa pelo convênio."},
+        {"foto": "fotos/cuidador-paciente-celular.jpg", "foco": [0.45, 0.4], "rotulo": "Cuidador"}
+      ]
+    },
+    {
+      "layout": "editorial",
+      "frase": "Informação segura.\nDecisão consciente.\n==Cuidado contínuo.==",
+      "apoio": "Plataforma independente. Sem vínculo com laboratórios.",
+      "familia": "multicor"
+    },
+    {
+      "layout": "cards",
+      "titulo": "Por que confiar no ==**Guia do Paciente?**==",
+      "cards": [
+        {"foto": "fotos/parceria-reuniao.jpg", "foco": [0.65, 0.4], "titulo": "Dados com confiança", "texto": "Verificados e independentes, direto das fontes oficiais: Ministério da Saúde, Anvisa e ANS."},
+        {"foto": "fotos/paciente-consultando-guia.jpg", "foco": [0.5, 0.45], "titulo": "Tecnologia em tempo real", "texto": "Monitoramos as fontes continuamente para você ter a informação mais atual."},
+        {"foto": "fotos/consultorio-medico-paciente.jpg", "foco": [0.35, 0.45], "titulo": "Curadoria especializada", "texto": "IA e time técnico farmacêutico, sempre respeitando a prescrição médica."},
+        {"foto": "fotos/medicamento-cartela.jpg", "foco": [0.6, 0.5], "titulo": "Tudo em um só lugar", "texto": "Todas as vias de acesso reunidas em uma única busca."}
+      ]
+    },
+    {
+      "layout": "topicos",
+      "etiqueta": "Cuidador",
+      "titulo": "Quem cuida também ==precisa de um guia.==",
+      "foto": "fotos/cuidador-paciente-celular.jpg",
+      "foco": [0.5, 0.35],
+      "topicos": [
+        {"titulo": "Uma busca por medicamento", "texto": "Do nome na receita ao lugar onde retirar, sem abrir dez abas."},
+        {"titulo": "Documentos certos", "texto": "O que levar em cada via de acesso, antes de sair de casa."},
+        {"titulo": "Perto de você", "texto": "Farmácias e unidades de saúde a partir do CEP."}
+      ]
+    },
+    {
+      "layout": "numeros",
+      "etiqueta": "Em números",
+      "titulo": "Tudo o que o paciente precisava ==**procurar em vários lugares.**==",
+      "numeros": [
+        {"valor": "5", "rotulo": "vias de acesso comparadas numa única busca"},
+        {"valor": "1", "rotulo": "busca, por nome comercial ou princípio ativo"},
+        {"valor": "0", "rotulo": "vínculo com laboratórios"}
+      ],
+      "fonte": "site guiadopaciente.com.br, seção Como funciona, outubro/2026.",
+      "familia": "verde"
+    },
+    {
+      "layout": "vidro",
+      "foto": "fotos/medicamento-cartela.jpg",
+      "foco": [0.62, 0.5],
+      "familia": "azul",
+      "titulo": "O remédio certo, ==pelo caminho certo.==",
+      "texto": "Informações para fins educativos. Consulte sempre seu médico ou farmacêutico."
+    },
+    {
+      "layout": "fecho",
+      "contato": ["**Fale com a gente**", "contato@guiadopaciente.com.br", "guiadopaciente.com.br"]
+    }
+  ]
+}

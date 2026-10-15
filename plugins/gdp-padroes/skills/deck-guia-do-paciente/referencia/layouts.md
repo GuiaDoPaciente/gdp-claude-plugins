@@ -1,0 +1,78 @@
+# Catálogo de layouts · deck do Guia do Paciente
+
+Um slide, um layout. Campos marcados com `*` são obrigatórios. Todo slide aceita
+também `semente` (desenho do mosaico), `notas` (notas do apresentador) e
+`numerar: false`.
+
+Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`).
+`\n` quebra linha.
+
+| Layout | Referência visual | Quando usar |
+|---|---|---|
+| `capa` | Capa do brand book | Abertura |
+| `secao` | Páginas "cores" do brand book | Divisor de capítulo |
+| `foto_texto` | Pág. 2 "valores" do brand book | Problema, contexto, uma ideia com foto de momento |
+| `editorial` | Faixa "Veja como funciona:" do site | Frase de virada, manifesto. No máximo 2 por deck |
+| `passos` | Seção "Como funciona" do site | Processo de 3 a 5 etapas |
+| `cards` | Seção "Por que confiar" do site | 2 a 4 argumentos com foto |
+| `perfis` | Seção "Para quem é" do site | Públicos, personas, segmentos |
+| `produto` | Site em notebook e celular | Produto, demonstração, tecnologia |
+| `numeros` | Tipografia display do brand book | 2 a 4 números com fonte |
+| `vidro` | Cartões translúcidos das págs. 9 a 15 | Mensagem-síntese sobre foto inteira |
+| `topicos` | Painel navy do template | 3 ou 4 tópicos numerados |
+| `fecho` | Pág. 20 "Obrigado." | Encerramento e contato |
+
+## capa
+- `titulo*` em GC Quark, até duas linhas (use `\n`).
+- `subtitulo`, `data`, `autor`, `familia` (padrão `multicor`), `tam` (padrão 60).
+
+## secao
+- `titulo*` — linha em Inter Tight ao lado do número.
+- `palavra` — palavra vazada gigante em GC Quark; padrão é o título. **Uma palavra**,
+  curta, minúscula: "jornada", "acesso", "produto", "dados".
+- `numero` ("01"), `familia` (`verde`, `quente`, `azul`, `multicor`, `navy`).
+
+## foto_texto
+- `foto*`, `titulo*`.
+- `lado` (`esquerda` padrão ou `direita`), `foco` [x, y] de 0 a 1, `etiqueta`,
+  `texto`, `itens` (até 3), `palavra` (vazada no topo, opcional), `tam` do título.
+
+## editorial
+- `frase*` em Playfair Display, até 3 linhas curtas.
+- `apoio`, `familia`, `seta` (padrão `true`), `tam` (padrão 40).
+
+## passos
+- `titulo*`, `passos*`: lista de `{titulo, texto}`, de 3 a 5.
+- `etiqueta`, `destaque` (índice do cartão com borda lima; padrão o último).
+
+## cards
+- `titulo*`, `cards*`: lista de `{titulo, texto, foto, foco}`, de 2 a 4.
+- `fundo` (padrão laranja `E45811`). O destaque do título sai em amarelo.
+
+## perfis
+- `titulo*`, `perfis*`: lista de `{foto, rotulo, texto, foco}`, 3 ou 4.
+- `etiqueta`, `destaque` (índice do perfil aberto, com moldura lima e texto).
+
+## produto
+- `titulo*`.
+- `etiqueta`, `texto`, `itens` (até 3), `dispositivos` (`ambos`, `notebook`,
+  `celular`), `tela_desktop`, `tela_mobile` (padrão os prints da home),
+  `busca` (barra de busca do site; padrão `true`), `nos` (pontos lima na grade).
+
+## numeros
+- `titulo*`, `numeros*`: lista de `{valor, rotulo}`, 2 a 4. Valor curto: "5", "R$ 0",
+  "48 h".
+- `fonte*` — origem, recorte e data. Sem fonte, o número não entra.
+- `etiqueta`, `familia` (faixa de mosaico à direita), `tam_valor`.
+
+## vidro
+- `foto*`, `titulo*`.
+- `texto`, `familia` (cores das camadas translúcidas), `foco`.
+
+## topicos
+- `titulo*`, `topicos*`: lista de `{titulo, texto}`, 3 ou 4.
+- `etiqueta`, `foto` (com canto grande) ou `texto` no lugar dela.
+
+## fecho
+- `contato`: lista de linhas. `palavra` (padrão "Obrigado."), `dominio`,
+  `familia` (padrão `navy`, como no brand book).

@@ -10,8 +10,8 @@
 module.exports = {
   autor: 'Guia do Paciente',
 
-  // Paleta vigente, do @theme do repositório. O roxo 7030A0 e o navy 14152A do
-  // PPT institucional são legado: ver contexto/sistema-visual.md.
+  // Paleta de produto, do @theme do repositório. Deck de marca não usa este tema:
+  // usa skills/deck-guia-do-paciente/scripts/gerar_deck.py, no KV do brand book.
   // Lima e laranja NÃO servem como texto sobre fundo claro (2,02:1 e 3,14:1).
   // Aqui eles entram só como preenchimento de forma, nunca como cor de letra.
   acentos: ['004B24', '9FC418', 'C58700'],

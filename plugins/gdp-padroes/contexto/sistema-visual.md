@@ -7,14 +7,70 @@ O que existe aqui é gramática de layout e identidade, não conteúdo.
 > **Não renderizei este arquivo.** Não há LibreOffice nesta máquina. Toda medida abaixo
 > vem da leitura do XML, não de inspeção visual. Confira no primeiro uso.
 >
-> **A paleta do template é legado.** Use a identidade vigente, logo abaixo.
+> **A paleta do template é anterior ao brand book.** Para deck e material de marca, use
+> o KV do brand book, logo abaixo. Para interface e documento de produto, os tokens do
+> repositório, na seção seguinte.
 
-## A identidade vigente não é a do template
+## KV do brand book (abril/2026)
+
+Fonte: `Brand Guideline - Guia do Paciente.pdf`, 20 páginas, Grupo de Mídia Brasil,
+abril/2026, lido do vetor do PDF (fontes embutidas e fills). O site no ar segue este KV.
+**É a autoridade para deck, peça de marca e qualquer material que imite o site.**
+
+### Tipografia: três fontes, três papéis
+
+| Fonte | Papel no brand book | Uso |
+|---|---|---|
+| **GC Quark** (Glyphonic, licença comercial) | Display. Capa "Brand Guideline", palavras gigantes vazadas ("valores", "cores", "filosofia", "tom de voz"), "Obrigado.", numeração de página | A voz mais forte da marca. Nunca em parágrafo |
+| **Inter Tight**, 7 pesos | Texto de corpo e títulos de conteúdo | Títulos do site em Light/Medium com trecho em SemiBold e lima; corpo Regular |
+| **Playfair Display** SemiBold | Headline editorial | Pontual: "Veja como funciona:" no site. Um ou dois momentos por peça |
+
+O wordmark "paciente" é desenho próprio, não fonte: use sempre o arquivo do logo.
+
+### Paletas
+
+Navy `#171B33` é a base escura comum a todas. Cada família tem quatro cores mais branco:
+
+| Família | Cores | Página |
+|---|---|---|
+| Verde | `#014B24` `#078136` `#50AE3B` `#C8D400` | 9 |
+| Quente | `#F8B637` `#DB7C26` `#D95729` `#C33026` | 11 |
+| Azul | `#14152A` `#24366F` `#2F62AC` `#A1C518` `#CDCCCC` | 13 |
+| Multicor | `#1A8D56` `#4BA04F` `#067571` `#1A5786` `#1E3666` `#5A296F` `#9F2D5E` `#E45811` `#EF8022` `#F7EC3D` | 1, 14, 15 |
+
+No site: lima `#9FC418` nos destaques de título, laranja `#EF8022` no botão, fundo
+`#F5F4F2`, cartões brancos de canto bem arredondado e etiqueta em pílula vazada.
+
+"A cor não é regra, é expressão" (pág. 6): a marca troca de família conforme a peça,
+mas uma peça (ou um slide) fica numa família só.
+
+### Mosaico
+
+O device central. Grade de células quadradas; cada célula tem fundo de uma cor e uma
+forma de outra: quarto de círculo ancorado num canto ou meio círculo apoiado numa borda.
+Às vezes uma célula 2×2 com um quarto de círculo grande. No PDF cada célula é exatamente
+um `re` de fundo mais um caminho `l, l, c` (quarto) ou `c, l, c` (meio).
+
+### Outros recursos
+
+- **Foto com um canto grande arredondado** (pág. 2, 7), o resto reto.
+- **Cartões de vidro**: camadas translúcidas da família de cor sobre foto, com o logo
+  e o texto no cartão da frente (págs. 9 a 15).
+- **Tom de voz** (pág. 7): humano e empático, claro e objetivo, confiável e
+  transparente, acessível e inclusivo, seguro e orientador.
+
+### Divergência em aberto
+
+Os tokens de produto abaixo põem o verde-escuro `#004b24` como cor de autoridade; o
+brand book e o site põem o navy `#171B33`. Release notes e one page seguem os tokens;
+o deck segue o brand book. **Aberto:** se os tokens do repositório vão migrar.
+
+## A identidade de produto (tokens do repositório)
 
 A fonte de verdade é o `@theme` em
 `apps/web/guia_do_paciente/assets/css/app.css`, no repositório, e a skill
-`patient-design-system` v5.0 que a documenta. **O PPT institucional está no navy
-legado**, que o rebrand substituiu.
+`patient-design-system` v5.0 que a documenta. Valem para interface e documento de
+produto; para material de marca, ver o KV do brand book acima.
 
 | Papel | Cor | Token |
 |---|---|---|
