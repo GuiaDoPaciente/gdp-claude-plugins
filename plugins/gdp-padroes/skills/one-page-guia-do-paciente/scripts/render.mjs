@@ -188,6 +188,15 @@ function serieDeLeituras(envelope, historicoOnePage) {
   const ativos = envelope.meta?.indicadores;
   if (Array.isArray(ativos))
     for (const slug of [...porSlug.keys()]) if (!ativos.includes(slug)) porSlug.delete(slug);
+
+  /* `meta.ordem_indicadores` fixa a ordem das linhas, por exemplo a do funil.
+     Chave propria, e nao `meta.indicadores`, para que as versoes ja publicadas,
+     que declaram esta lista sem pensar em ordem, continuem como estao. */
+  const ordem = envelope.meta?.ordem_indicadores;
+  if (Array.isArray(ordem)) {
+    const pos = (s) => (ordem.includes(s) ? ordem.indexOf(s) : ordem.length);
+    return new Map([...porSlug].sort(([a], [b]) => pos(a) - pos(b)));
+  }
   return porSlug;
 }
 

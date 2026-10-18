@@ -78,36 +78,18 @@ o deck segue o brand book. **Aberto:** se os tokens do repositório vão migrar.
 
 A fonte de verdade é o `@theme` em
 `apps/web/guia_do_paciente/assets/css/app.css`, no repositório, e a skill
-`patient-design-system` v6.0 que a documenta (ADR 0035). Valem para interface e documento de
+`patient-design-system` v5.0 que a documenta. Valem para interface e documento de
 produto; para material de marca, ver o KV do brand book acima.
 
-O navy `14152A` do PPT institucional **deixou de ser legado**: é o navy oficial
-da paleta ampliada. O que o rebrand substituiu foi o *papel* dele — é superfície
-escura, nunca cor de ação.
-
-A paleta tem **duas camadas e elas não se misturam**.
-
-**Camada 1 — funcional.** Carrega texto, estado, ação e borda.
-
-| Papel | Cor | Token | Contraste |
-|---|---|---|---|
-| **Principal**, texto, contorno | `#004b24` verde-escuro | `--color-brand-green` | 9,64:1 |
-| Superfície escura, editorial | `#14152a` navy | `--color-brand-navy` | 16,73:1 |
-| Link, informação | `#2f62ac` azul | `--color-brand-blue` | 5,65:1 |
-| Erro | `#c33026` vermelho | `--color-brand-red` | 5,19:1 |
-| Ação de conversão | `#db7c26` laranja | `--color-brand-orange` | rótulo **navy** |
-| Aviso | `#f8b637` âmbar | `--color-brand-amber` | texto **navy** |
-| Destaque pontual | `#a1c518` lima | `--color-brand-lime` | **só sobre escuro** |
-| Divisória | `#cdcccc` cinza | `--color-brand-gray` | nunca texto |
-| Fundo de app | `#f7f7f5` | `--color-canvas` | |
-| Auxiliar | `#6b6b6b` | `--color-muted` | e **nunca** `#808080` |
-
-Variantes para carregar texto em fundo claro: `lime-ink` `#647a0f`,
-`amber-ink` `#9a6705`, `orange-ink` `#a95f1c` — todas em 4,5:1.
-
-**Camada 2 — expressiva (mosaico).** `#004b24` · `#a1c518` · `#14152a` ·
-`#2f62ac` · `#f8b637` · `#db7c26` · `#c33026` · `#cdcccc`. Preenchimento de
-forma, fundo e ilustração. **Nunca** como cor de letra ou de significado.
+| Papel | Cor | Token |
+|---|---|---|
+| Autoridade, texto, contorno | `#004b24` verde-escuro | `--color-brand-green` |
+| Ação de conversão | `#db6e00` laranja | `--color-brand-orange` |
+| Destaque pontual | `#9fc418` lima | `--color-brand-lime` |
+| Aviso | `#c58700` âmbar | `--color-brand-amber` |
+| Fundo de app | `#f7f7f5` | sem token |
+| Texto neutro | `#202020` | sem token |
+| Auxiliar | `#6b6b6b` | sem token, e **nunca** `#808080` |
 
 Tipografia: **Inter Tight** para corpo, título e interface. **Playfair Display** para
 display editorial pontual. Tracking: corpo `-0.01em`, títulos `-0.03em`.

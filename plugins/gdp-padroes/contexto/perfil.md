@@ -2,6 +2,7 @@
 
 Lido por todas as skills deste cliente. Sistema visual e gramática de layout em
 `sistema-visual.md`. O que o Linear guarda e o que dele entra no roadmap, em `linear.md`.
+Como a casa está no ProductOps, e a régua do RICE das apostas, em `productops.md`.
 
 > **Este arquivo está incompleto de propósito.** O que está escrito abaixo foi apurado
 > do template institucional e dos arquivos de dados. O resto está marcado como aberto,

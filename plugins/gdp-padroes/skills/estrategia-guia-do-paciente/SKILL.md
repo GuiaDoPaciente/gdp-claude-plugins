@@ -11,11 +11,13 @@ description: >-
 # estrategia-guia-do-paciente
 
 Binding. Método no `rumbo-core`, skill `rumbo-estrategia`. Leia antes
-`${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`.
+`${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md` e, com as tools do ProductOps na sessão,
+`${CLAUDE_PLUGIN_ROOT}/contexto/productops.md`, que traz os squads, as pessoas e a régua
+do RICE das apostas.
 
 ## ENTRADAS
 
-- **Casa** `guiadopaciente`, sem hífens: é o `time` do envelope e o slug da empresa na origem. O squad do one page e do roadmap é `guia`.
+- **Casa** `guiadopaciente`, sem hífens: é o `time` do envelope e o slug da empresa na origem. O squad do one page e do roadmap do produto é `tech` (era `guia` até 16/10/2026).
 - **A versão anterior**, da origem. `base.mjs --time guiadopaciente` sem `--de`
   busca a última publicada e grava `.rumbo/anterior-estrategia.json`. Sem nada
   publicado lá, é nascimento (`--branco`), e o script diz.

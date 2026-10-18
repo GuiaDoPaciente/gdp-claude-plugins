@@ -54,7 +54,8 @@ não só identificadores.
 - **Origem.** Quando `RUMBO_ONEPAGE_TOKEN_PRODUCTOPS` existir no ambiente, a casa tem
   origem no ProductOps (`RUMBO_ORIGEM=productops`): é lá que a estratégia do Guia é
   publicada e lida (binding `estrategia-guia-do-paciente`), e a cascata que o one page
-  cita vem de lá. Lá a casa é `guiadopaciente` e o squad é `guia`. O one page segue no
+  cita vem de lá. Lá a casa é `guiadopaciente` e o squad do produto é `tech` (era `guia` até 16/10/2026;
+  os demais squads estão em `contexto/productops.md`). O one page segue no
   artifact por enquanto. Sem a chave, nada muda.
 
 ## DESVIOS
