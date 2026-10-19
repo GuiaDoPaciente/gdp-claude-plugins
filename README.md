@@ -1,49 +1,94 @@
 # Plugins do Guia do Paciente
 
-Marketplace de plugins do Claude Code para o Guia do Paciente. Repositório
-privado da organização: **o que é específico daqui mora aqui, e só aqui.**
+Marketplace de plugins do Claude Code (e do Codex) para o Guia do Paciente.
+Repositório privado da organização: **o que é específico daqui mora aqui, e só aqui.**
 
 ## O que tem
 
-**`gdp-padroes`** — o sistema visual da marca, a gramática de layout do template
-institucional, o de-para do Linear, e três skills derivadas: deck, release notes e
-one page.
+**`gdp-padroes`**: o sistema visual da marca, o contexto da casa (tom, vocabulário,
+régua do RICE, conectores) e seis skills derivadas:
 
-A skill de deck gera o `.pptx` no KV do brand book de abril/2026 e do site:
-mosaicos geométricos, GC Quark, Inter Tight e Playfair Display, fotos de momentos
-reais de acesso a medicamento e telas de aparelho sempre com o print do site. Gera
-por `python-pptx` a partir de um envelope JSON, com doze layouts fechados. A GC Quark
-tem licença comercial e não está no repositório: precisa estar instalada na máquina.
+| Skill | O que faz | Método no `rumbo-core` |
+|---|---|---|
+| `one-page-guia-do-paciente` | One page e roadmap de um squad | `rumbo-one-page` |
+| `estrategia-guia-do-paciente` | A cascata de estratégia, revisão por revisão | `rumbo-estrategia` |
+| `apostas-guia-do-paciente` | Criar, editar e acompanhar apostas | `rumbo-apostas` |
+| `okrs-guia-do-paciente` | Criar, editar e acompanhar OKRs | `rumbo-okrs` |
+| `release-notes-guia-do-paciente` | As novidades da semana em PDF | `rumbo-release-notes` |
+| `deck-guia-do-paciente` | Decks no KV do brand book | `rumbo-deck` |
 
-A skill de one page publica um artifact de **uma URL e duas abas**, One page e
-Roadmap. Não há servidor: o histórico das versões vive embutido na própria página,
-e cada versão de one page guarda a grade de roadmap que projetou. Publicar um
-roadmap novo não muda o que uma versão já publicada mostra.
-
-O movimento vem do Linear, pelo `linear-server`. Ele precisa de autorização OAuth
-uma vez por máquina, com `/mcp`, e sem ela a skill para e avisa em vez de escrever
-um documento sem movimento.
+As skills daqui **delegam** para o método: trazem o que é do Guia do Paciente e deixam
+o `rumbo-core` conduzir a conversa, etapa por etapa, e aplicar a régua.
 
 ## Como instalar
 
+**Claude Code.** Os dois marketplaces, e um plugin só, que puxa o `rumbo-core` sozinho:
+
 ```
 /plugin marketplace add GuiaDoPaciente/gdp-claude-plugins
+/plugin marketplace add Rumbo-Builders/product-skills
 /plugin install gdp-padroes@gdp
 ```
 
-Depois é só pedir em linguagem normal: "monta o one page do Guia do Paciente",
-"atualiza o roadmap com o que está no Linear", "o que mudou essa semana no GDP".
+O `gdp-padroes` declara o `rumbo-core@rumbo` como dependência. Sem o marketplace `rumbo`
+adicionado, a instalação avisa e o plugin não carrega até ele entrar, em vez de rodar sem
+o método.
 
-E o método, que é público e cliente-agnóstico:
+**Codex.** Lá não há dependência entre plugins, então são dois:
 
 ```
-/plugin marketplace add Rumbo-Builders/product-skills
-/plugin install rumbo-core@rumbo
+codex plugin marketplace add GuiaDoPaciente/gdp-claude-plugins
+codex plugin marketplace add Rumbo-Builders/product-skills
+codex plugin add gdp-padroes@gdp
+codex plugin add rumbo-core@rumbo
 ```
 
-Os dois são necessários. As skills daqui **delegam** para o método: elas trazem o
-que é do Guia do Paciente (sistema visual, tom, caminhos, pessoas) e mandam o
-`rumbo-core` executar o fluxo. Sem ele, elas param e avisam, em vez de improvisar.
+**Para o time inteiro**, no claude.ai: um Owner, em Organization settings > Plugins &
+skills, marca o `gdp-padroes` **e** o `rumbo-core` como Required. Os dois, porque a
+dependência sozinha não basta nesse canal.
+
+**Para atualizar:** `/plugin marketplace update gdp` e `/plugin marketplace update rumbo`,
+ou ligue a atualização automática dos dois em `/plugin` > Marketplaces.
+
+## Com e sem o ProductOps
+
+A chave do ProductOps decide o destino. Sem ela, tudo continua funcionando no caminho
+local.
+
+| | Sem a chave | Com a chave |
+|---|---|---|
+| One page | Artifact do Claude | ProductOps, no squad escolhido |
+| Estratégia | Página local | ProductOps |
+| Apostas e OKRs | Rascunhos locais | O módulo do ProductOps |
+| URL que circula | A do artifact | O link público, `<base>/p/<token>` |
+
+Para ligar, crie a chave no ProductOps (Configuração > Chaves de API, com os escopos
+`artefatos`, `apostas`, `okrs` e `insights`) e deixe no ambiente:
+
+```bash
+export RUMBO_ORIGEM=productops
+export RUMBO_ONEPAGE_API_PRODUCTOPS="https://productops-304519972441.europe-west1.run.app"
+export RUMBO_ONEPAGE_TOKEN_PRODUCTOPS="po_..."
+```
+
+O plugin já declara o servidor MCP `productops` com essa chave, no Claude Code e no
+Codex. Sem a variável, o servidor recusa a conexão, as tools não aparecem e as skills
+seguem no caminho local.
+
+## Conectores recomendados
+
+**Linear** completa o movimento do roadmap, e **Amplitude** completa os indicadores e
+as leituras dos KRs. Os dois são recomendados, e nenhum é obrigatório: sem eles, a skill
+pergunta o dado, e quem disser que não precisa não é perguntado de novo. Como ligar, em
+`plugins/gdp-padroes/contexto/conectores.md`.
+
+## O que fica na sua máquina
+
+Squad, desenho do one page, abas próprias de uma geração, a URL do seu artifact e o time
+do Linear de cada squad são de quem gera, não da casa. Ficam na pasta de trabalho
+(`.rumbo/` e `.gdp-one-page/config.json`, fora do git) ou no ProductOps, e nunca neste
+repositório. A exceção é `.gdp-one-page/triagem.json`, versionado porque guarda o que
+ficou fora do roadmap e por quê, e isso não se reconstrói de nenhum outro lugar.
 
 ## A regra que sustenta a separação
 
@@ -57,6 +102,9 @@ Disso decorre uma regra dura para quem editar este repositório:
   cliente, de pessoa, de sistema ou de ferramenta não entra lá, que é público.
 - **Nenhum método genérico vem para cá.** Se a regra serve a qualquer produto,
   ela pertence ao `rumbo-core`, e trazê-la para cá cria uma segunda cópia que
-  diverge em semanas.
+  diverge em semanas. Isso vale para a condução: skill daqui não tem fluxo próprio.
 - **A derivada não lê o método por caminho, ela delega por nome.** Nenhum caminho
   começando com `plugins/`, `../` ou `~/` apontando para dentro de outro plugin.
+- **Os quatro manifestos andam juntos.** `.claude-plugin/marketplace.json`,
+  `.agents/plugins/marketplace.json`, `plugins/gdp-padroes/.claude-plugin/plugin.json` e
+  `plugins/gdp-padroes/plugin.json`, com o mesmo nome e a mesma versão.

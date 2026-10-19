@@ -1,22 +1,26 @@
 # O Linear do Guia do Paciente
 
-Lido pela skill de one page. Diz o que cada coisa do Linear vira no vocabulário do
-método, e o que **não** vira nada.
+Lido pela skill de one page quando o Linear está ligado. Diz o que cada coisa do Linear
+vira no vocabulário do método, e o que **não** vira nada.
 
-Conector: `linear-server`, em `https://mcp.linear.app/mcp`. Autorização por OAuth, uma vez
-por máquina, com `/mcp`. Sem ela a busca não acontece, e a skill deve parar e dizer isso
-em vez de escrever o documento sem movimento.
+Conector recomendado, não obrigatório: como ligar, e o que fazer quando a pessoa não
+quer, está em `conectores.md`.
 
 ## Onde as coisas ficam
 
-Workspace `linear.app/guia-do-paciente`. Um time só: **`GUI`**. As issues aparecem como
-`GUI-244` em toda a documentação do produto, e é assim que se referem a elas na conversa.
+Workspace `linear.app/guia-do-paciente`. As issues aparecem como `GUI-244` em toda a
+documentação do produto, e é assim que se referem a elas na conversa.
+
+**Que time do Linear alimenta que one page é escolha de quem gera**, não da casa. Fica
+em `linear` no `.gdp-one-page/config.json` da pasta de trabalho, por squad, nos dois
+caminhos, com ou sem ProductOps. Sem ele, liste os times com o conector, pergunte e
+grave.
 
 ## De-para
 
 | Linear | No método | Regra |
 |---|---|---|
-| Team `GUI` | O time | Único hoje. O identificador do artefato é `guia-do-paciente` |
+| Team | O time do one page | O mapa entre time do Linear e squad é local, ver acima |
 | Initiative | Objetivo | Candidato natural a faixa do roadmap |
 | Project | Entrega | É o que aparece na célula do roadmap |
 | Project milestone | Marco | No modo agora, próximo e depois, é ele que carrega o critério de conclusão |
@@ -81,7 +85,7 @@ de estado: um projeto que fechou, uma issue que subiu para Urgent, um projeto qu
 initiative. É o que permite ler o Linear toda semana sem reclassificar o backlog inteiro.
 
 **Metade dele se reconstrói, metade não.** O que entrou no roadmap está nos envelopes
-publicados, dentro do artifact, e se recupera de lá. O que ficou **fora**, e o motivo de
+publicados, no ProductOps ou dentro do artifact, e se recupera de lá. O que ficou **fora**, e o motivo de
 ter ficado, não aparece em envelope nenhum: existe só aqui. É por isso que este arquivo
 é versionado em git, e o resto do diretório de trabalho não é.
 
@@ -102,5 +106,5 @@ parte que não mudou já foi triada.
 - Não há nome de projeto, label nem milestone documentado em lugar nenhum do repositório
   do produto: só a chave do time e os identificadores de issue. O que existe hoje no
   Linear se descobre na primeira leitura, e o que for estável desce para cá depois.
-- Ciclos: confirmar se o `GUI` usa cycle de fato antes de prometer indicador automático em
+- Ciclos: confirmar se o time usa cycle de fato antes de prometer indicador automático em
   cima deles.

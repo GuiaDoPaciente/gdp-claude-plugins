@@ -1,8 +1,9 @@
 ---
 name: one-page-guia-do-paciente
 description: >-
-  Monta e publica o one page e o roadmap do Guia do Paciente num artifact de duas
-  abas, com indicadores e ação e decisão, puxando o movimento do Linear. Use
+  Monta e publica o one page e o roadmap de um squad do Guia do Paciente, com
+  indicadores e ação e decisão, guiando a conversa etapa por etapa. Com a chave do
+  ProductOps publica lá, com link público; sem ela, num artifact do Claude. Use
   quando pedirem o one page do Guia do Paciente ou do GDP, o roadmap do produto,
   "o que mudou essa semana no Guia do Paciente", atualizar o roadmap com o que
   está no Linear, publicar os indicadores do produto, ou preparar o status de
@@ -11,104 +12,61 @@ description: >-
 
 # one-page-guia-do-paciente
 
-Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
-e `${CLAUDE_PLUGIN_ROOT}/contexto/linear.md`, que traz o de-para e a regra de triagem.
+> **Onde estão os arquivos.** `${CLAUDE_PLUGIN_ROOT}` é a raiz do plugin gdp-padroes:
+> a pasta que contém `contexto/`, `temas/` e `skills/`, duas acima deste SKILL.md. O
+> Claude Code a define. Em outro agente (o Codex, por exemplo), troque pela raiz real
+> ao ler um caminho e ao rodar um comando, ou defina a variável no mesmo comando:
+> `CLAUDE_PLUGIN_ROOT=<raiz> node ...`. Os arquivos do método são do `rumbo-core`, e a
+> skill dele os resolve pela raiz dele.
 
-Este binding é maior que o teto de trinta linhas da convenção, e o desvio é declarado:
-ele substitui as duas pontas do fluxo, a origem dos dados e o destino da publicação,
-não só identificadores.
+Binding. **Antes de tudo**, confira se a skill `rumbo-one-page` está entre as suas, com
+ou sem o prefixo `rumbo-core:`. Se não estiver, pare e diga: falta o plugin
+`rumbo-core@rumbo`, ou ele está numa versão anterior à 0.12, que não tinha esta skill.
+Instalar: `/plugin marketplace add Rumbo-Builders/product-skills` e
+`/plugin install rumbo-core@rumbo`. Atualizar: `/plugin marketplace update rumbo`. Sem
+o método não há condução nem régua. Não
+improvise um one page sem ele.
+
+Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md` e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
 
 ## ENTRADAS
 
-- **Linear**, pelo `linear-server`. Time `GUI`, workspace `guia-do-paciente`. Duas
-  buscas: o que mudou desde a última publicação, e tudo aberto em Urgent e High sem
-  filtro de data. Não busque o backlog inteiro.
-- **A versão anterior**, do próprio artifact, que é a **fonte de verdade** da cadeia de
-  versões. Ele mora em
-
-      https://claude.ai/code/artifact/9384598f-b109-46d7-b7d3-ee0fe62890e2
-
-  e a v1 das três trilhas foi publicada em 07/09/2026. Leia com `action:"read"` e extraia
-  o bloco `<script type="application/json" id="gdp-envelopes">` para
-  `.gdp-one-page/anterior.json`. Se a URL não responder, ache por `action:"list"`, pelo
-  título `One Page Guia do Paciente`.
-
-  **Nunca comece do zero porque o diretório local está vazio.** Os envelopes de toda
-  versão publicada estão dentro do artifact, e o diretório é cache.
-- **A triagem**, `.gdp-one-page/triagem.json`. Identificador que já está nele não volta a
-  ser triado. **Este é o único arquivo do diretório que é versionado em git**, e a razão
-  é que ele não se reconstrói: ele guarda o que ficou de fora do roadmap e por quê, e o
-  que ficou de fora não aparece em envelope nenhum. Sem ele, as mesmas perguntas voltam
-  na semana seguinte sobre os mesmos itens.
+- **O squad é de quem gera.** Pergunte de quem é o documento, como o método manda.
+  Nada aqui fixa squad, desenho ou aba.
+- **Com a chave do ProductOps** (ver `contexto/productops.md`): o dossiê do squad, o
+  desenho dele (`one_page_desenho_ver`), os OKRs, as apostas e os sinais vêm de lá.
+- **Sem a chave:** a versão anterior e o destino estão em
+  `${CLAUDE_PLUGIN_ROOT}/skills/one-page-guia-do-paciente/referencia/caminho-local.md`.
+- **Linear e Amplitude, recomendados:** movimento pelo Linear (`contexto/linear.md`,
+  com a triagem em `.gdp-one-page/triagem.json`) e leituras pelo Amplitude. Sem eles, o
+  dado vem da pessoa, como diz `conectores.md`.
 
 ## SAÍDAS
 
-- Um artifact, **uma URL, três abas**, nesta ordem: One page, Roadmap Conselho e
-  Roadmap detalhado. Título `One Page Guia do Paciente`, favicon 🩺, `label` no formato
-  `one page v<N> · roadmap v<M> · conselho v<K>`.
-- **Três trilhas, três contadores.** Cada uma anda sozinha, e é isso que permite o
-  Conselho andar por mês e o roadmap por semana sem um obrigar a publicação do outro.
-  Cada versão de one page congela a cópia do roadmap e do conselho que projetou.
-- Na republicação, recupere a URL com `action:"list"` e passe em `url`. Publicar sem
-  `url` cria um artifact novo e quebra o link que já circulou.
+- **Com a chave:** `publicar.mjs` do método, rascunho e depois versão, no squad
+  escolhido. Publicada a versão, ofereça o link público (`link_publico_ver`, e
+  `link_publico_definir` só com confirmação). **A URL que circula é a do link
+  público**, `<base>/p/<token>`, nunca a de preview.
+- **Sem a chave:** o motor do Guia renderiza e o artifact do Claude publica, como
+  descreve `referencia/caminho-local.md`. É o destino da etapa `publicar` do método,
+  não um fluxo à parte.
 
 ## DESVIOS
 
-- **Passo 1 do método é local.** Não existe API de dossiê aqui. Depois de ler o Linear,
-  salve o resultado normalizado no formato do cabeçalho de `scripts/contexto.mjs` e rode
-  `node ${CLAUDE_PLUGIN_ROOT}/skills/one-page-guia-do-paciente/scripts/contexto.mjs`
-  com `--anterior`, `--linear` e `--triagem`. Leia o briefing, não os JSON.
-- **A triagem é sua, a aritmética é do script.** Escolher o que do Linear entra no
-  roadmap é julgamento: projeto sem objetivo vai para a faixa "outros" ou fica de fora
-  com motivo, e issue nunca vira item de roadmap. Delta, percentual, dias e o diff entre
-  versões saem do script, e você não os redecide.
-- **Passo 8 do método é renderizar e publicar.** `scripts/render.mjs` com `--one-page`,
-  `--roadmap`, `--conselho` e `--anterior`. Omitir `--roadmap` ou `--conselho` significa
-  que aquela trilha não mudou: o one page aponta a mesma versão de novo. Confira o HTML
-  antes de publicar, e prefira conferir **renderizado**, não lido: uma captura headless
-  do arquivo pega o que o HTML não mostra.
-- **Rascunho não é versão.** Enquanto se refina, renderize **sem `--anterior`**: a
-  trilha fica em v1 e o artifact é republicado por cima. Só ao promover é que se extrai
-  o bloco `<script id="gdp-envelopes">` do artifact para `anterior.json`, e aí o
-  contador anda. Sem essa regra, uma tarde de ajustes vira uma cadeia de v2, v3 e v4 que
-  não são versões de nada, e versão publicada é imutável.
-- **O corpo carrega o que foi pedido, e nada além.** Seção que você achou que ficaria
-  boa é seção que alguém vai mandar tirar. Se falta contexto, pergunte; não invente
-  narrativa para preencher a página.
-- **Não há canal.** A publicação é o link do artifact, e quem o distribui é quem publica.
-  Pergunta continua exigindo destinatário nomeado.
-- **Registro interno, não linguagem de paciente.** O glossário de-para do `perfil.md`
-  vale para o que o paciente lê. Aqui "Farmácia Popular", "PBM" e "PSP" são os nomes
-  certos: precisão entre quem conduz o produto vence tradução de produto.
+- **Registro interno, não linguagem de paciente.** O de-para do `perfil.md` vale para o
+  que o paciente lê. Aqui "Farmácia Popular", "PBM", "PSP" e "LME" são os nomes certos.
 - **Contexto de saúde.** Número sobre preço, cobertura ou disponibilidade de medicamento
-  carrega risco regulatório: fonte e ressalva não são formalidade. Nada pode soar como
-  orientação de tratamento.
-- **A unidade publicada é a do produto, não a da execução.** Curadoria se publica em
-  **protocolo**; a contagem de medicamentos por trás dele é detalhe técnico e não sobe.
-  Ela deriva a complexidade do protocolo, e escalá-la troca a conversa de acesso por uma
-  conversa de esforço. Quando a régua interna estiver numa unidade e o artefato noutra,
-  publique a do artefato e deixe a conversão de fora: converter entre as duas é produzir
-  número, e você explica número, não produz.
-- **Célula de roadmap.** Sem a palavra "concluído", uma iniciativa por célula, texto
-  curto. Duas iniciativas numa célula só fazem parecer que a segunda é continuação da
-  primeira, e foi assim que o Farmácia Popular ficou escondido dentro do geocoding.
-- **O farol é julgamento de quem conduz o produto.** Você preenche a partir do que o
-  documento já afirma, e diz que preencheu. Verde, laranja, vermelho e cinza têm quatro
-  níveis fixos: no prazo, atenção, risco e parado.
-- **Cor.** A lima não é cor de letra sobre fundo claro (2,02:1). Quem cuida disso é o
-  tema; não escreva cor no HTML.
+  leva fonte e ressalva, e nada soa como orientação de tratamento.
+- **A unidade publicada é a do produto.** Curadoria se publica em protocolo, não em
+  contagem de medicamentos, e você não converte uma na outra.
+- **Célula de roadmap.** Uma iniciativa por célula, texto curto, sem "concluído".
+- **Farol de quatro níveis**, julgamento de quem conduz e dito como tal: no prazo,
+  atenção, risco e parado.
+- **Cor.** Quem cuida é o tema; não escreva cor no HTML.
 
 ## DELEGAÇÃO
 
-Carregue a skill `rumbo-one-page` e execute o fluxo dela com as ENTRADAS, SAÍDAS e
-DESVIOS acima. Onde o método conflitar com este arquivo, **este arquivo vence**.
-
-O passo 7, a régua executável, roda sem modificação: o formato do envelope é o mesmo, e
-é isso que sustenta a delegação.
-
-Se a skill não existir, **pare e diga**: falta o plugin `rumbo-core@rumbo`, e sem o
-método não há fluxo para executar. Não improvise um one page sem ele.
-
-Se o `linear-server` não estiver autorizado, **pare e diga** também. Ele precisa de um
-`/mcp` numa sessão interativa. Escrever o documento sem o movimento produz um one page
-que parece completo e não é.
+Carregue a skill `rumbo-one-page` e siga a condução dela: o modo e o mapa de etapas pelo
+`estado.mjs` dela, uma etapa por mensagem, com as ENTRADAS, SAÍDAS e DESVIOS acima como
+binding. Onde o método conflitar com este arquivo, **este arquivo vence**. A condução e
+a régua são do método.

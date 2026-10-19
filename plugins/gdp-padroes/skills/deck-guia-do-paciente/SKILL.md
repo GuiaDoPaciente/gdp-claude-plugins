@@ -11,7 +11,14 @@ description: >-
 
 # deck-guia-do-paciente
 
-Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
+> **Onde estão os arquivos.** `${CLAUDE_PLUGIN_ROOT}` é a raiz do plugin gdp-padroes:
+> a pasta que contém `contexto/`, `temas/` e `skills/`, duas acima deste SKILL.md. O
+> Claude Code a define. Em outro agente (o Codex, por exemplo), troque pela raiz real
+> ao ler um caminho e ao rodar um comando, ou defina a variável no mesmo comando:
+> `CLAUDE_PLUGIN_ROOT=<raiz> node ...`. `${CLAUDE_SKILL_DIR}` é a pasta deste SKILL.md.
+> Os arquivos do método são do `rumbo-core`, e a skill dele os resolve pela raiz dele.
+
+Binding. Método e condução no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
 (tom e vocabulário) e `${CLAUDE_PLUGIN_ROOT}/contexto/sistema-visual.md`, seção
 **KV do brand book**, que é a autoridade visual deste deck.
 
@@ -30,27 +37,31 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 - `.pptx` gerado por `scripts/gerar_deck.py` a partir de um envelope JSON. Formas
   nativas e editáveis: o mosaico (vetor do brand book), os cartões e os aparelhos são
   shapes, não imagens.
-- Uma prévia renderizada, conferida slide a slide, antes de entregar (ver FLUXO).
+- Uma prévia renderizada, conferida slide a slide, antes de entregar (etapas qa e slides).
 
-## FLUXO
+## NAS ETAPAS DO MÉTODO
 
-1. **Narrativa primeiro, layout depois.** Com o `rumbo-core` instalado, rode o fluxo
-   de narrativa do `rumbo-deck` (arco, uma ideia por slide, título que afirma). Sem
-   ele, escreva o arco você mesmo e diga isso ao usuário.
-2. **Escolha um layout por slide** em `referencia/layouts.md`. O catálogo existe para
-   que ninguém invente slide fora do KV. Se nenhum serve, diga qual falta, não improvise.
-3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json`. Caminho de foto e de
-   print é relativo a `assets/` ou ao próprio envelope.
-4. **Gere:**
-   ```bash
-   python3 -m venv /tmp/gdp-deck && /tmp/gdp-deck/bin/pip install -q -r "${CLAUDE_SKILL_DIR}/scripts/requirements.txt"
-   /tmp/gdp-deck/bin/python "${CLAUDE_SKILL_DIR}/scripts/gerar_deck.py" envelope.json saida.pptx
-   ```
-5. **Confira a prévia.** No Mac com PowerPoint, exporte para PDF por AppleScript
-   (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
-   `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em
-   mais linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de
-   aparecer `GCQuark`, `InterTight` e `PlayfairDisplay`).
+A conversa é a do `rumbo-deck`, pelo mapa de etapas dele (`estado.mjs --time
+guiadopaciente`): pedido, storyline, lacunas, montar, qa, slides, checklist e entregar.
+O Guia troca o motor e a conferência; a história, a ordem e as paradas são do método.
+Sem o `rumbo-core`, escreva o arco você mesmo, siga a mesma ordem e diga isso ao usuário.
+
+- **storyline:** os títulos de ação aprovados viram os slides do envelope, um por título.
+- **montar:** escolha **um layout por slide** em `referencia/layouts.md`. O catálogo
+  existe para que ninguém invente slide fora do KV; se nenhum serve, diga qual falta, não
+  improvise. Escreva o envelope partindo de `scripts/exemplo-deck.json` (caminho de foto
+  e de print é relativo a `assets/` ou ao próprio envelope) e gere:
+  ```bash
+  python3 -m venv /tmp/gdp-deck && /tmp/gdp-deck/bin/pip install -q -r "${CLAUDE_SKILL_DIR}/scripts/requirements.txt"
+  /tmp/gdp-deck/bin/python "${CLAUDE_SKILL_DIR}/scripts/gerar_deck.py" envelope.json saida.pptx
+  ```
+- **qa e slides:** o `qa.sh` do método é para o motor dele, não para este. A conferência
+  aqui é a prévia: no Mac com PowerPoint, exporte para PDF por AppleScript
+  (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
+  `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em mais
+  linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de aparecer
+  `GCQuark`, `InterTight` e `PlayfairDisplay`). A régua de texto do método (travessão,
+  vocabulário proibido) vale sobre o texto do envelope.
 
 ## O KV, em regras que o gerador já aplica e que o envelope não pode furar
 
@@ -132,6 +143,6 @@ símbolo isolado em três cores. Respiro mínimo de 24 px na proporção do bran
 
 ## DELEGAÇÃO
 
-Carregue a skill `rumbo-deck` para a narrativa e execute o fluxo dela com o binding
+Carregue a skill `rumbo-deck` e siga a condução dela, etapa por etapa, com o binding
 acima. A produção visual é sempre a deste arquivo. Onde o método conflitar com este
-arquivo, **este arquivo vence**.
+arquivo, **este arquivo vence**. A condução e a régua são do método.

@@ -19,6 +19,7 @@
  *
  * Uso:
  *   node render.mjs --one-page envelope.json [--roadmap envelope-roadmap.json]
+ *                   [--conselho envelope-conselho.json] [--sem-conselho]
  *                   [--anterior .gdp-one-page/anterior.json]
  *                   [--saida .gdp-one-page/guia-do-paciente.html]
  *
@@ -686,6 +687,12 @@ const conselhoAtual = novoConselho
   ? { versao: antesConselho.versao + 1, publicado_em: agora.toISOString(), envelope: novoConselho }
   : antesConselho.atual;
 
+/* O Conselho e trilha de quem pediu, nao do documento. A aba existe quando a cadeia
+   tem uma versao dela, e --sem-conselho a tira mesmo assim: e o que a pessoa diz quando
+   a trilha saiu do config. O historico continua no bloco de envelopes. */
+const temConselho =
+  !opts["sem-conselho"] && (Boolean(conselhoAtual) || antesConselho.historico.length > 0);
+
 /** Copia do roadmap projetado, dentro da versao. E o que congela a projecao. */
 const projetado = roadmapAtual
   ? { ...JSON.parse(JSON.stringify(roadmapAtual.envelope)), __versao: roadmapAtual.versao }
@@ -737,7 +744,7 @@ const blocos = versoes
     return `  <div class="versao" data-versao="${v.versao}"${antiga ? " hidden" : ""}>
     ${antiga ? `<div class="aviso-versao"><b>v${v.versao}</b><span>Voce esta lendo uma versao anterior, publicada em ${data(v.publicado_em)}. Ela e imutavel, e mostra o roadmap que projetou na epoca.</span></div>` : ""}
     ${painelOnePage(env, rm, porSlug)}
-    ${painelConselho(v.conselho_projetado ?? projetadoConselho, env.insight)}
+    ${temConselho ? painelConselho(v.conselho_projetado ?? projetadoConselho, env.insight) : ""}
     ${painelRoadmap(rm)}
   </div>`;
   })
@@ -755,6 +762,12 @@ const html = modelo
   .replace("__SIMBOLO__", simbolo)
   .replace("__OPCOES__", opcoes)
   .replace("__PERIODO__", esc(periodo))
+  .replace(
+    "__ABA_CONSELHO__",
+    temConselho
+      ? `<button class="aba" role="tab" id="aba-conselho" aria-controls="painel-conselho" aria-selected="false" data-alvo="conselho">Roadmap Conselho</button>`
+      : "",
+  )
   .replace("__VERSOES__", blocos)
   .replace("__PUBLICADO_EM__", data(agora))
   .replace("__ENVELOPES__", JSON.stringify(cadeia, null, 2).replace(/<\//g, "<\\/"));
@@ -769,6 +782,7 @@ console.log(
     `, conselho v${conselhoAtual?.versao ?? "nenhum"}${novoConselho ? "" : " (inalterado)"}`,
 );
 console.log(
-  `[render] label sugerido: "one page v${onePageAtual.versao} · roadmap v${roadmapAtual?.versao ?? 0} · conselho v${conselhoAtual?.versao ?? 0}"`,
+  `[render] label sugerido: "one page v${onePageAtual.versao} · roadmap v${roadmapAtual?.versao ?? 0}` +
+    `${temConselho ? ` · conselho v${conselhoAtual?.versao ?? 0}` : ""}"`,
 );
 console.log(`[render] ${versoes.length} versao(oes) na pagina, ${(html.length / 1024).toFixed(0)} KB`);
