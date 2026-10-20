@@ -128,6 +128,20 @@ Regras que vêm junto:
 
 ## Deck comercial e tech (B2B)
 
+**Claro primeiro.** A preferência do time é branco e laranja, com pouco fundo escuro:
+os layouts tech saem em branco com grade cinza e acentos laranja, e os painéis de
+destaque (`topicos`, `diferenciais`, `blocos`, `duas_colunas`) saem em laranja. Navy
+fica para quando pedirem (`tom: "navy"`, `painel: "navy"`), e no máximo um ou dois
+slides por deck. Fecho de deck comercial usa o mosaico colorido (`familia: "multicor"`).
+
+**O labirinto é a imagem da dor.** A fundadora gosta da ideia do labirinto para falar
+da jornada fragmentada. O layout `labirinto` a redesenha no KV: o paciente no centro,
+as vias de acesso nos cantos, cada caminho tracejado terminando num beco (×), e as dores
+listadas ao lado com marcadores de mosaico. Use-o no lugar do labirinto 3D antigo.
+
+A mandala com o celular no centro (`ecossistema`, modo `conectado`) está aprovada como
+slide de solução: não mude a composição.
+
 Para a indústria, o médico ou investidor, o deck fala de produto, dados e operação, não
 só de impacto em saúde. Os layouts `ecossistema`, `arquitetura`, `blocos`,
 `duas_colunas`, `solucoes`, `telas` e `diferenciais` existem para isso: diagrama em vez

@@ -28,6 +28,7 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 | `passos_lista` | Passos dos e-mails aprovados | Como usar, com o celular ao lado |
 | `beneficios` | Barras roxas do e-mail "Sem labirinto" | Vias de acesso, benefícios |
 | `assinatura` | Rodapé dos e-mails aprovados | Fecho de campanha, com QR |
+| `labirinto` | Labirinto da jornada, redesenhado no KV | A dor: vias que não chegam ao paciente |
 | `ecossistema` | Hub e vias de acesso | Dor (`fragmentado`, navy) e solução (`conectado`, celular no centro) |
 | `arquitetura` | Diagrama de camadas | IA, dados, governança: fontes → núcleo → públicos |
 | `blocos` | Cartões numerados | Problemas, pilares, premissas (2 a 4) |
@@ -151,4 +152,15 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 ## diferenciais
 - `titulo*`, `numeros*`: 3 ou 4 `{valor, rotulo}`, `fonte*`.
 - `etiqueta`, `texto`, `citacao`, `tam_valor`.
+
+## labirinto
+- `titulo*`, `vias*`: 4 `{titulo, texto}`, nos cantos (sentido horário a partir do
+  canto superior esquerdo).
+- `dores`: até 4 `{titulo, texto}` com marcadores de mosaico; `gargalo`:
+  `{fala, legenda}` (a fala do médico em Playfair); `etiqueta`, `texto`, `centro`.
+
+## Tom dos layouts tech
+- `produto` e `arquitetura` aceitam `tom` (`claro` padrão ou `navy`).
+- `topicos` e `diferenciais` aceitam `painel` (`laranja` padrão, `navy`, `roxo`,
+  `verde`, `lima`).
 

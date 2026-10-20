@@ -79,6 +79,7 @@ ROXO = '5B296E'          # barras de benefício e mosaico roxo+laranja
 LARANJA_A = 'E55811'     # moldura e rodapé laranja das peças
 LARANJA_A2 = 'EE8021'
 INTER_XB = 'Inter Tight ExtraBold'   # o "guia do paciente" gigante do e-mail
+PAINEL = {'laranja': LARANJA_A, 'navy': NAVY, 'roxo': ROXO, 'verde': VERDE_TITULO, 'lima': LIMA}
 MOLDURA = {'lima': LIMA, 'laranja': LARANJA_A, 'roxo': ROXO, 'verde': VERDE_TITULO, 'navy': NAVY}
 
 
@@ -708,29 +709,32 @@ def L_perfis(sl, d, ctx):
 
 
 def L_produto(sl, d, ctx):
-    fundo(sl, NAVY)
-    # grade técnica, sutil: a pegada tech mora no fundo, não no texto
-    for i in range(1, 14):
-        linha(sl, i, 0, i, H, BRANCO, 0.5, alfa=0.05)
-    for j in range(1, 8):
-        linha(sl, 0, j, W, j, BRANCO, 0.5, alfa=0.05)
-    for (gx, gy) in d.get('nos', [(6, 1), (12, 7), (6, 6)]):
-        circulo(sl, gx - 0.05, gy - 0.05, 0.1, cor=LIMA)
+    """Produto em notebook e celular com o site. tom 'claro' (padrão): branco com grade
+    cinza e pontos laranja. tom 'navy': o mesmo sobre navy."""
+    escuro = d.get('tom', 'claro') == 'navy'
+    fundo(sl, NAVY if escuro else BRANCO)
+    nos = d.get('nos', [(6, 1), (12, 7), (6, 6)])
+    if escuro:
+        grade_tech(sl, nos=nos)
+    else:
+        grade_tech(sl, cor='C9CCD3', alfa=0.4, nos=nos, cor_no=LARANJA_A)
+    tc = BRANCO if escuro else NAVY
+    ac = LIMA if escuro else LARANJA_A
     tw = 5.0
     y = 0.95
     if d.get('etiqueta'):
-        etiqueta(sl, M, y, d['etiqueta'], cor=BRANCO)
+        etiqueta(sl, M, y, d['etiqueta'], cor=tc)
         y += 0.68
-    texto(sl, M, y, tw, 2.1, d['titulo'], fonte=INTER_M, tam=d.get('tam', 32), cor=BRANCO, entre=1.02,
+    texto(sl, M, y, tw, 2.1, d['titulo'], fonte=INTER_M, tam=d.get('tam', 32), cor=tc, entre=1.02,
           track=-0.03, forte=INTER_SB, destaque=LIMA)
     y += 2.1
     if d.get('texto'):
-        texto(sl, M, y, tw, 1.3, d['texto'], tam=14, cor=BRANCO, alfa=0.82, entre=1.3)
+        texto(sl, M, y, tw, 1.3, d['texto'], tam=14, cor=tc, alfa=0.82 if escuro else None, entre=1.3)
         y += 1.25
     for item in d.get('itens', []):
-        circulo(sl, M, y + 0.06, 0.2, borda=LIMA, esp=1.25)
-        texto(sl, M, y + 0.06, 0.2, 0.2, '✓', tam=8, cor=LIMA, alinh='c', ancora='m')
-        texto(sl, M + 0.36, y, tw - 0.36, 0.42, item, tam=13, cor=BRANCO, entre=1.15, forte=INTER_SB)
+        circulo(sl, M, y + 0.06, 0.2, borda=ac, esp=1.25)
+        texto(sl, M, y + 0.06, 0.2, 0.2, '✓', tam=8, cor=ac, alinh='c', ancora='m')
+        texto(sl, M + 0.36, y, tw - 0.36, 0.42, item, tam=13, cor=tc, entre=1.15, forte=INTER_SB)
         y += 0.44
     disp = d.get('dispositivos', 'ambos')
     tela_d = d.get('tela_desktop', 'site/home-desktop.jpg')
@@ -742,7 +746,7 @@ def L_produto(sl, d, ctx):
         celular(sl, cx, 2.75 if disp == 'ambos' else 0.9, 1.72 if disp == 'ambos' else 2.75, tela_m)
     if d.get('busca', True):
         barra_busca(sl, 5.75, 5.95, 5.0)
-    ctx['cor_num'] = BRANCO
+    ctx['cor_num'] = tc
 
 
 def L_numeros(sl, d, ctx):
@@ -802,19 +806,21 @@ def L_topicos(sl, d, ctx):
     elif d.get('texto'):
         texto(sl, M, 3.9, lw, 2.5, d['texto'], tam=14.5, entre=1.3)
     px = M + lw + 0.6
-    painel = retangulo(sl, px, 0, W - px, H, NAVY)
+    cor_p = PAINEL.get(d.get('painel', 'laranja'), d.get('painel', LARANJA_A))
+    painel = retangulo(sl, px, 0, W - px, H, cor_p)
     cantos(painel, W - px, H, tl=0.6)
+    num = LIMA if cor_p == NAVY else BRANCO
     ts = d['topicos']
     n = len(ts)
     passo = (H - 1.6) / n
     for i, t in enumerate(ts):
         ty = 0.85 + i * passo
-        texto(sl, px + 0.6, ty - 0.05, 1.0, 0.8, f'{i + 1:02d}', fonte=QUARK, tam=30, cor=LIMA)
+        texto(sl, px + 0.6, ty - 0.05, 1.0, 0.8, f'{i + 1:02d}', fonte=QUARK, tam=30, cor=num)
         texto(sl, px + 1.7, ty, W - px - 2.4, 0.5, t['titulo'], fonte=INTER_SB, tam=18.5, cor=BRANCO, entre=1.05)
         texto(sl, px + 1.7, ty + 0.5, W - px - 2.4, passo - 0.7, t.get('texto', ''), tam=13, cor=BRANCO,
-              alfa=0.82, entre=1.3)
+              alfa=0.92, entre=1.3)
         if i < n - 1:
-            linha(sl, px + 0.6, ty + passo - 0.22, W - 0.7, ty + passo - 0.22, BRANCO, 0.5, alfa=0.18)
+            linha(sl, px + 0.6, ty + passo - 0.22, W - 0.7, ty + passo - 0.22, BRANCO, 0.5, alfa=0.35)
     ctx['cor_rodape'] = NAVY
     ctx['cor_num'] = BRANCO
 
@@ -1073,14 +1079,15 @@ def L_assinatura(sl, d, ctx):
 
 # ---------------------------------------------------------------- tech (book comercial)
 
-def grade_tech(sl, cor=BRANCO, alfa=0.05, nos=()):
-    """Grade fina de 1 pol e pontos lima: a pegada tech do fundo navy."""
+def grade_tech(sl, cor=BRANCO, alfa=0.05, nos=(), cor_no=LIMA):
+    """Grade fina de 1 pol e pontos de cor: a pegada tech do fundo. Sobre branco,
+    use cor='C9CCD3' e alfa≈0.4; sobre navy, branco a 5%."""
     for i in range(1, 14):
         linha(sl, i, 0, i, H, cor, 0.5, alfa=alfa)
     for j in range(1, 8):
         linha(sl, 0, j, W, j, cor, 0.5, alfa=alfa)
     for gx, gy in nos:
-        circulo(sl, gx - 0.05, gy - 0.05, 0.1, cor=LIMA)
+        circulo(sl, gx - 0.05, gy - 0.05, 0.1, cor=cor_no)
 
 
 def _cabecalho(sl, d, x, y, w, escuro=False, tam=30):
@@ -1089,8 +1096,8 @@ def _cabecalho(sl, d, x, y, w, escuro=False, tam=30):
     if d.get('etiqueta'):
         etiqueta(sl, x, y, d['etiqueta'], cor=tc)
         y += 0.62
-    linhas = max(1, round(largura_texto(re.sub(r'[*=]', '', d['titulo']), 'InterTight-Medium.ttf', tam) / w + 0.45))
-    linhas = max(linhas, d['titulo'].count('\n') + 1)
+    linhas = sum(max(1, math.ceil(largura_texto(re.sub(r'[*=]', '', t), 'InterTight-Medium.ttf', tam) * 1.06 / w))
+                 for t in d['titulo'].split('\n'))
     alt = linhas * tam / 72 * 1.08 + 0.1
     texto(sl, x, y, w, alt, d['titulo'], fonte=INTER_M, tam=tam, cor=tc, entre=1.02, track=-0.03,
           forte=INTER_SB, destaque=LIMA)
@@ -1098,8 +1105,9 @@ def _cabecalho(sl, d, x, y, w, escuro=False, tam=30):
     if d.get('texto'):
         texto(sl, x, y, w, 1.4, d['texto'], tam=d.get('tam_texto', 13.5), cor=tc, alfa=0.82 if escuro else None,
               entre=1.3, forte=INTER_SB)
-        linhas_t = max(1, round(largura_texto(re.sub(r'[*=]', '', d['texto']), 'InterTight-Regular.ttf',
-                                              d.get('tam_texto', 13.5)) / w + 0.5))
+        linhas_t = sum(max(1, math.ceil(largura_texto(re.sub(r'[*=]', '', t), 'InterTight-Regular.ttf',
+                                                      d.get('tam_texto', 13.5)) * 1.08 / w))
+                       for t in d['texto'].split('\n'))
         y += linhas_t * d.get('tam_texto', 13.5) / 72 * 1.3 + 0.25
     return y
 
@@ -1114,10 +1122,10 @@ def L_ecossistema(sl, d, ctx):
     quebradas, sobre navy. modo 'conectado': o Guia no centro (celular com o site),
     vias ligadas em lima, sobre branco."""
     conectado = d.get('modo', 'conectado') == 'conectado'
-    escuro = not conectado
-    fundo(sl, BRANCO if conectado else NAVY)
-    if escuro:
-        grade_tech(sl)
+    escuro = False
+    fundo(sl, BRANCO if conectado else PAPEL)
+    if not conectado:
+        grade_tech(sl, cor='C9CCD3', alfa=0.4)
     tw = 4.3
     _cabecalho(sl, d, M, 0.75, tw, escuro=escuro, tam=d.get('tam', 30))
     cx, cy = 8.95, 4.0
@@ -1140,78 +1148,92 @@ def L_ecossistema(sl, d, ctx):
             linha(sl, cx, cy, nx, ny, LIMA, 1.75)
         else:
             mx, my = cx + (nx - cx) * 0.42, cy + (ny - cy) * 0.42
-            _tracejada(linha(sl, mx, my, nx, ny, '8A8FA8', 1.25))
+            _tracejada(linha(sl, mx, my, nx, ny, 'B5B8C2', 1.25))
             circulo(sl, mx - 0.13, my - 0.13, 0.26, cor=LARANJA_A)
             texto(sl, mx - 0.13, my - 0.13, 0.26, 0.26, '×', fonte=INTER_SB, tam=11, cor=BRANCO,
                   alinh='c', ancora='m')
     if conectado:
         celular(sl, cx - 0.82, cy - 1.68, 1.64, d.get('tela_mobile', 'site/home-mobile.png'))
     else:
-        circulo(sl, cx - 0.85, cy - 0.85, 1.7, cor=NAVY_2, borda='8A8FA8', esp=1)
+        circulo(sl, cx - 0.85, cy - 0.85, 1.7, cor=LARANJA_A)
         texto(sl, cx - 0.85, cy - 0.85, 1.7, 1.7, d.get('centro', 'Paciente\ncom a receita'), fonte=INTER_SB,
               tam=13, cor=BRANCO, alinh='c', ancora='m', entre=1.1)
     nw, nh = 2.45, 0.86
     for (nx, ny), no in zip(pos, nos):
         x = min(max(nx - nw / 2, 5.0), W - nw - 0.3)
         y = min(max(ny - nh / 2, 0.35), H - nh - 0.55)
-        card = arredondado(sl, x, y, nw, nh, 0.16, cor=BRANCO if conectado else '22274A',
-                           borda=LIMA if conectado else None, esp=1.25)
-        sombra(card, blur=0.25, dist=0.06, alfa=0.12 if conectado else 0.3)
-        tc = NAVY if conectado else BRANCO
+        card = arredondado(sl, x, y, nw, nh, 0.16, cor=BRANCO,
+                           borda=LIMA if conectado else 'D9D9D9', esp=1.25)
+        sombra(card, blur=0.25, dist=0.06, alfa=0.12)
+        tc = NAVY
         texto(sl, x + 0.18, y + 0.1, nw - 0.3, 0.32, no['titulo'], fonte=INTER_SB, tam=12, cor=tc, entre=1.0)
         texto(sl, x + 0.18, y + 0.4, nw - 0.3, 0.45, no.get('texto', ''), tam=9.5, cor=tc,
-              alfa=None if conectado else 0.78, entre=1.12)
-    ctx['cor_num'] = NAVY if conectado else BRANCO
+              entre=1.12)
+    ctx['cor_num'] = NAVY
 
 
 def L_arquitetura(sl, d, ctx):
     """Diagrama de camadas: fontes à esquerda, núcleo em camadas, públicos à direita.
-    Para falar de IA, dados e governança sem foto e sem clichê."""
-    fundo(sl, NAVY)
-    grade_tech(sl)
-    _cabecalho(sl, d, M, 0.5, 8.8, escuro=True, tam=d.get('tam', 28))
+    Para falar de IA, dados e governança sem foto e sem clichê. tom 'claro' (padrão)
+    ou 'navy'."""
+    escuro = d.get('tom', 'claro') == 'navy'
+    fundo(sl, NAVY if escuro else BRANCO)
+    if escuro:
+        grade_tech(sl)
+    else:
+        grade_tech(sl, cor='C9CCD3', alfa=0.4)
+    tc = BRANCO if escuro else NAVY
+    ac = LIMA if escuro else LARANJA_A
+    rot = LIMA if escuro else VERDE_TITULO
+    _cabecalho(sl, d, M, 0.5, 8.8, escuro=escuro, tam=d.get('tam', 28))
     y0, y1 = 2.75, H - 0.65
     ent, cam, sai = d['entradas'], d['camadas'], d['saidas']
     lx, lw = M, 2.55
-    texto(sl, lx, y0 - 0.38, lw, 0.3, d.get('rotulo_entradas', 'FONTES'), fonte=INTER_SB, tam=9.5, cor=LIMA,
+    texto(sl, lx, y0 - 0.38, lw, 0.3, d.get('rotulo_entradas', 'FONTES'), fonte=INTER_SB, tam=9.5, cor=rot,
           track=0.12)
     hch = 0.46
     passo = (y1 - y0 - hch) / max(1, len(ent) - 1)
     bus_x = lx + lw + 0.32
+    fio = '8A8FA8' if escuro else 'B5B8C2'
     ys = []
     for i, e in enumerate(ent):
         y = y0 + i * passo
-        arredondado(sl, lx, y, lw, hch, hch / 2, cor='22274A', borda='3A3F63', esp=0.75)
-        texto(sl, lx + 0.2, y, lw - 0.3, hch, e, tam=10.5, cor=BRANCO, ancora='m', quebra=False)
-        linha(sl, lx + lw, y + hch / 2, bus_x, y + hch / 2, '8A8FA8', 0.75)
+        arredondado(sl, lx, y, lw, hch, hch / 2, cor='22274A' if escuro else PAPEL,
+                    borda='3A3F63' if escuro else 'D9D9D9', esp=0.75)
+        texto(sl, lx + 0.2, y, lw - 0.3, hch, e, tam=10.5, cor=tc, ancora='m', quebra=False)
+        linha(sl, lx + lw, y + hch / 2, bus_x, y + hch / 2, fio, 0.75)
         ys.append(y + hch / 2)
-    linha(sl, bus_x, ys[0], bus_x, ys[-1], '8A8FA8', 0.75)
+    linha(sl, bus_x, ys[0], bus_x, ys[-1], fio, 0.75)
     cx, cw = bus_x + 0.55, 5.05
-    seta(sl, bus_x, (y0 + y1) / 2, cx - 0.05, (y0 + y1) / 2, LIMA, 1.5)
+    seta(sl, bus_x, (y0 + y1) / 2, cx - 0.05, (y0 + y1) / 2, ac, 1.5)
     texto(sl, cx, y0 - 0.38, cw, 0.3, d.get('rotulo_nucleo', 'NÚCLEO GUIA DO PACIENTE'), fonte=INTER_SB, tam=9.5,
-          cor=LIMA, track=0.12)
+          cor=rot, track=0.12)
     gap = 0.12
     ch = (y1 - y0 - gap * (len(cam) - 1)) / len(cam)
     for i, c in enumerate(cam):
         y = y0 + i * (ch + gap)
-        arredondado(sl, cx, y, cw, ch, 0.14, cor='1F2444', borda='3A3F63', esp=0.75)
-        retangulo(sl, cx, y + 0.14, 0.07, ch - 0.28, LIMA)
-        texto(sl, cx + 0.3, y, 0.8, ch, f'{i + 1:02d}', fonte=QUARK, tam=20, cor=LIMA, ancora='m')
-        texto(sl, cx + 1.05, y + 0.12, cw - 1.25, 0.32, c['titulo'], fonte=INTER_SB, tam=13.5, cor=BRANCO)
-        texto(sl, cx + 1.05, y + 0.44, cw - 1.25, ch - 0.5, c.get('texto', ''), tam=10.5, cor=BRANCO,
-              alfa=0.78, entre=1.15)
+        caixa = arredondado(sl, cx, y, cw, ch, 0.14, cor='1F2444' if escuro else BRANCO,
+                            borda='3A3F63' if escuro else 'D9D9D9', esp=0.75)
+        if not escuro:
+            sombra(caixa, blur=0.2, dist=0.03, alfa=0.08)
+        retangulo(sl, cx, y + 0.14, 0.07, ch - 0.28, ac)
+        texto(sl, cx + 0.3, y, 0.8, ch, f'{i + 1:02d}', fonte=QUARK, tam=20, cor=ac, ancora='m')
+        texto(sl, cx + 1.05, y + 0.12, cw - 1.25, 0.32, c['titulo'], fonte=INTER_SB, tam=13.5, cor=tc)
+        texto(sl, cx + 1.05, y + 0.44, cw - 1.25, ch - 0.5, c.get('texto', ''), tam=10.5, cor=tc,
+              alfa=0.78 if escuro else None, entre=1.15)
     rx = cx + cw + 0.85
     rw = W - rx - M
-    seta(sl, cx + cw + 0.05, (y0 + y1) / 2, rx - 0.08, (y0 + y1) / 2, LIMA, 1.5)
-    texto(sl, rx, y0 - 0.38, rw, 0.3, d.get('rotulo_saidas', 'PARA QUEM'), fonte=INTER_SB, tam=9.5, cor=LIMA,
+    seta(sl, cx + cw + 0.05, (y0 + y1) / 2, rx - 0.08, (y0 + y1) / 2, ac, 1.5)
+    texto(sl, rx, y0 - 0.38, rw, 0.3, d.get('rotulo_saidas', 'PARA QUEM'), fonte=INTER_SB, tam=9.5, cor=rot,
           track=0.12)
     sh_ = 0.85
     gy = (y1 - y0 - sh_ * len(sai)) / max(1, len(sai) - 1) if len(sai) > 1 else 0
     for i, sa in enumerate(sai):
         y = y0 + i * (sh_ + gy) if len(sai) > 1 else (y0 + y1 - sh_) / 2
-        arredondado(sl, rx, y, rw, sh_, 0.16, cor=BRANCO)
-        texto(sl, rx + 0.2, y, rw - 0.3, sh_, sa, fonte=INTER_SB, tam=12.5, cor=NAVY, ancora='m', entre=1.05)
-    ctx['cor_num'] = BRANCO
+        arredondado(sl, rx, y, rw, sh_, 0.16, cor=BRANCO if escuro else LARANJA_A)
+        texto(sl, rx + 0.2, y, rw - 0.3, sh_, sa, fonte=INTER_SB, tam=12.5, cor=NAVY if escuro else BRANCO,
+              ancora='m', entre=1.05)
+    ctx['cor_num'] = tc
 
 
 def L_blocos(sl, d, ctx):
@@ -1228,22 +1250,22 @@ def L_blocos(sl, d, ctx):
     for i, b in enumerate(bs):
         x = M + i * (cw + gap)
         on = i == alvo
-        card = arredondado(sl, x, y, cw, ch, 0.24, cor=NAVY if on else BRANCO)
+        card = arredondado(sl, x, y, cw, ch, 0.24, cor=LARANJA_A if on else BRANCO)
         sombra(card, blur=0.25, dist=0.04, alfa=0.08)
         tc = BRANCO if on else NAVY
         texto(sl, x + 0.3, y + 0.28, 1.0, 0.5, b.get('indice', f'{i + 1:02d}'), fonte=QUARK, tam=22,
-              cor=LIMA if on else VERDE_TITULO)
+              cor=BRANCO if on else VERDE_TITULO)
         if b.get('tag'):
             texto(sl, x + cw - 2.0, y + 0.36, 1.7, 0.3, b['tag'], fonte=INTER_SB, tam=8.5, cor=tc, alinh='r',
                   maiusc=True, track=0.1, alfa=0.7)
-        linha(sl, x + 0.3, y + 0.92, x + cw - 0.3, y + 0.92, LIMA if on else 'D9D9D9', 1)
+        linha(sl, x + 0.3, y + 0.92, x + cw - 0.3, y + 0.92, BRANCO if on else 'D9D9D9', 1)
         texto(sl, x + 0.3, y + 1.12, cw - 0.6, 0.75, b['titulo'], fonte=INTER_SB, tam=16, cor=tc, entre=1.05)
         texto(sl, x + 0.3, y + 1.85, cw - 0.6, ch - 2.0, b.get('texto', ''), tam=12, cor=tc,
-              alfa=0.85 if on else None, entre=1.3)
+              alfa=0.95 if on else None, entre=1.3)
 
 
 def L_duas_colunas(sl, d, ctx):
-    """Duas listas lado a lado (claro x navy) com checks lima: valor por público."""
+    """Duas listas lado a lado (papel x laranja) com checks: valor por público."""
     fundo(sl, BRANCO)
     y = _cabecalho(sl, d, M, 0.55, W - 2 * M, tam=d.get('tam', 28))
     y = max(y + 0.1, 2.35)
@@ -1254,7 +1276,7 @@ def L_duas_colunas(sl, d, ctx):
     for i, c in enumerate(cols[:2]):
         x = M + i * (cw + gap)
         escuro = i == 1
-        arredondado(sl, x, y, cw, ch, 0.26, cor=NAVY if escuro else PAPEL)
+        arredondado(sl, x, y, cw, ch, 0.26, cor=LARANJA_A if escuro else PAPEL)
         tc = BRANCO if escuro else NAVY
         if c.get('tag'):
             etiqueta(sl, x + 0.4, y + 0.38, c['tag'], cor=tc)
@@ -1262,8 +1284,9 @@ def L_duas_colunas(sl, d, ctx):
         iy = y + 1.65
         passo = min(0.78, (ch - 1.85) / max(1, len(c['itens'])))
         for it in c['itens']:
-            circulo(sl, x + 0.4, iy + 0.02, 0.3, cor=LIMA)
-            texto(sl, x + 0.4, iy + 0.02, 0.3, 0.3, '✓', fonte=INTER_SB, tam=10, cor=NAVY, alinh='c', ancora='m')
+            circulo(sl, x + 0.4, iy + 0.02, 0.3, cor=BRANCO if escuro else LIMA)
+            texto(sl, x + 0.4, iy + 0.02, 0.3, 0.3, '✓', fonte=INTER_SB, tam=10, cor=LARANJA_A if escuro else NAVY,
+                  alinh='c', ancora='m')
             texto(sl, x + 0.9, iy - 0.02, cw - 1.3, passo, it, tam=13.5, cor=tc, entre=1.2, forte=INTER_SB)
             iy += passo
     ctx['cor_num'] = NAVY
@@ -1289,7 +1312,7 @@ def L_solucoes(sl, d, ctx):
     _cabecalho(sl, d, M, 0.45, 8.6, tam=d.get('tam', 30))
     so = d['solucoes']
     n = len(so)
-    cores = d.get('cores', [NAVY, '24366F', LARANJA_A])
+    cores = d.get('cores', [LARANJA_A, '2F62AC', '1A8D56'])
     gap = 0.22
     cw = (W - 2 * M - gap * (n - 1)) / n
     y = 2.2
@@ -1363,22 +1386,141 @@ def L_diferenciais(sl, d, ctx):
         texto(sl, M + 0.95, y + 0.25, tw - 1.2, 1.4, d['citacao'], fonte=PLAYFAIR, tam=13.5, entre=1.3,
               forte=PLAYFAIR_SB)
     px = M + tw + 0.55
-    painel = retangulo(sl, px, 0, W - px, H, NAVY)
+    cor_p = PAINEL.get(d.get('painel', 'laranja'), d.get('painel', LARANJA_A))
+    painel = retangulo(sl, px, 0, W - px, H, cor_p)
     cantos(painel, W - px, H, tl=0.6)
     ns = d['numeros']
     passo = (H - 1.5) / len(ns)
     for i, v in enumerate(ns):
         yy = 0.75 + i * passo
-        texto(sl, px + 0.55, yy, 2.4, passo - 0.2, v['valor'], fonte=QUARK, tam=d.get('tam_valor', 34), cor=LIMA,
-              ancora='m', quebra=False)
+        texto(sl, px + 0.55, yy, 2.4, passo - 0.2, v['valor'], fonte=QUARK, tam=d.get('tam_valor', 34),
+              cor=LIMA if cor_p == NAVY else BRANCO, ancora='m', quebra=False)
         texto(sl, px + 2.95, yy, W - px - 3.4, passo - 0.2, v['rotulo'], tam=12.5, cor=BRANCO, ancora='m',
               entre=1.2)
         if i < len(ns) - 1:
-            linha(sl, px + 0.55, yy + passo - 0.1, W - 0.6, yy + passo - 0.1, BRANCO, 0.5, alfa=0.18)
+            linha(sl, px + 0.55, yy + passo - 0.1, W - 0.6, yy + passo - 0.1, BRANCO, 0.5, alfa=0.35)
     if d.get('fonte'):
         texto(sl, M, H - 0.75, tw, 0.3, 'Fonte: ' + d['fonte'], tam=9, cor=CINZA)
     ctx['cor_rodape'] = NAVY
     ctx['cor_num'] = BRANCO
+
+
+
+def _parede(sl, x1, y1, x2, y2, cor=NAVY, esp=6.5):
+    ln = linha(sl, x1, y1, x2, y2, cor, esp)
+    ln.line._get_or_add_ln().set('cap', 'rnd')
+    return ln
+
+
+def _beco(sl, x, y, d=0.3):
+    circulo(sl, x - d / 2, y - d / 2, d, cor=LARANJA_A)
+    texto(sl, x - d / 2, y - d / 2, d, d, '×', fonte=INTER_SB, tam=d * 40, cor=BRANCO, alinh='c', ancora='m')
+
+
+def _glifo(sl, x, y, s_, c1, c2, canto):
+    """Marcador de lista feito de uma célula de mosaico: quadrado e quarto de círculo."""
+    retangulo(sl, x, y, s_, s_, c1)
+    ox, oy = {'tl': (x, y), 'tr': (x + s_, y), 'bl': (x, y + s_), 'br': (x + s_, y + s_)}[canto]
+    a0 = {'tl': 0, 'tr': 90, 'br': 180, 'bl': 270}[canto]
+    pts = [(ox, oy)] + [(ox + s_ * math.cos(math.radians(a0 + 90 * i / 24)),
+                         oy + s_ * math.sin(math.radians(a0 + 90 * i / 24))) for i in range(25)]
+    poligono(sl, pts, c2)
+
+
+def L_labirinto(sl, d, ctx):
+    """A dor como labirinto (ideia da fundadora, redesenhada no KV): o paciente no
+    centro, as vias de acesso nos cantos, cada caminho tracejado termina num beco (×).
+    À esquerda, as dores em lista com marcadores de mosaico."""
+    fundo(sl, BRANCO)
+    tw = 4.75
+    y = _cabecalho(sl, d, M, 0.5, tw, tam=d.get('tam', 30)) - 0.1
+    pares = [('E55811', '5B296E', 'br'), ('1A8D56', 'C4CC03', 'bl'), ('2F62AC', 'EE8021', 'tr'),
+             ('5B296E', 'E55811', 'tl')]
+    dores = d.get('dores', [])
+    y += 0.05
+    for i, dr in enumerate(dores):
+        c1, c2, ca = pares[i % len(pares)]
+        _glifo(sl, M, y + 0.04, 0.4, c1, c2, ca)
+        texto(sl, M + 0.6, y, tw - 0.6, 0.3, dr['titulo'], fonte=INTER_SB, tam=14, entre=1.0)
+        nl = max(1, math.ceil(largura_texto(dr.get('texto', ''), 'InterTight-Regular.ttf', 10.5) * 0.98 / (tw - 0.6)))
+        texto(sl, M + 0.6, y + 0.3, tw - 0.6, nl * 0.19, dr.get('texto', ''), tam=10.5, entre=1.15)
+        y += 0.32 + nl * 0.18 + 0.14
+    if d.get('gargalo'):
+        g = d['gargalo']
+        gy = H - 1.6
+        arredondado(sl, M, gy, tw, 1.0, 0.18, cor=PAPEL)
+        texto(sl, M + 0.25, gy + 0.12, tw - 0.5, 0.45, '“' + g['fala'] + '”', fonte=PLAYFAIR, tam=15, entre=1.05)
+        texto(sl, M + 0.25, gy + 0.55, tw - 0.5, 0.4, g.get('legenda', ''), tam=10, cor=CINZA, entre=1.15,
+              forte=INTER_SB)
+
+    # labirinto
+    cx, cy, R = 9.75, 3.75, 2.0
+    arredondado(sl, cx - R - 0.4, cy - R - 0.4, 2 * R + 0.8, 2 * R + 0.8, 0.45, cor=PAPEL)
+    aneis = [R, R * 0.665, R * 0.33]
+
+    def rot(px, py, k):
+        for _ in range(k):
+            px, py = -py, px
+        return cx + px, cy + py
+
+    def seg_lado(h, a, b, k):
+        """Trecho da parede de cima de um anel de meia-largura h, de x=a a x=b, girado k*90°."""
+        x1, y1 = rot(a, -h, k)
+        x2, y2 = rot(b, -h, k)
+        _parede(sl, x1, y1, x2, y2)
+
+    def parede_local(ax, ay, bx, by, k):
+        x1, y1 = rot(ax, ay, k)
+        x2, y2 = rot(bx, by, k)
+        _parede(sl, x1, y1, x2, y2)
+
+    h0, h1, h2 = aneis
+    for k in range(4):
+        # anel externo: porta perto da esquerda de cada lado (catavento)
+        seg_lado(h0, -h0, -1.65, k)
+        seg_lado(h0, -1.15, h0, k)
+        # anel do meio: porta perto da direita
+        seg_lado(h1, -h1, 0.45, k)
+        seg_lado(h1, 0.9, h1, k)
+        # paredes que fecham os corredores: os becos
+        parede_local(-0.2, -h0, -0.2, -h1, k)
+        parede_local(0.95, -h1, 0.95, -h2, k)
+    # anel interno: uma porta só, embaixo
+    for k in range(4):
+        if k == 2:
+            seg_lado(h2, -h2, -0.2, k)
+            seg_lado(h2, 0.2, h2, k)
+        else:
+            seg_lado(h2, -h2, h2, k)
+    # paciente no centro
+    pc = 0.66
+    circulo(sl, cx - pc / 2, cy - pc / 2 - 0.12, pc, cor=LARANJA_A)
+    circulo(sl, cx - 0.09, cy - 0.37, 0.18, cor=BRANCO)
+    corpo = retangulo(sl, cx - 0.17, cy - 0.17, 0.34, 0.2, BRANCO)
+    cantos(corpo, 0.34, 0.2, tl=0.1, tr=0.1)
+    texto(sl, cx - 0.6, cy + 0.27, 1.2, 0.25, d.get('centro', 'O paciente'), fonte=INTER_SB, tam=9.5,
+          alinh='c', ancora='m')
+
+    # vias nos cantos, com o caminho que acaba no beco
+    vias = d['vias'][:4]
+    cw_, chh = 2.4, 0.92
+    cantos_xy = [(6.0, 0.35), (W - 0.3 - cw_, 0.35), (W - 0.3 - cw_, 6.25 - chh + 0.25), (6.0, 6.25 - chh + 0.25)]
+    for k, via in enumerate(vias):
+        kx, ky = cantos_xy[k]
+        pts = [rot(-1.4, -h0 - 0.55, k), rot(-1.4, -(h0 + h1) / 2, k), rot(-0.42, -(h0 + h1) / 2, k)]
+        ccx, ccy = kx + cw_ / 2, ky + chh / 2
+        _tracejada(linha(sl, ccx, ccy, pts[0][0], pts[0][1], '8A8FA8', 1.4))
+        for a, b in zip(pts, pts[1:]):
+            _tracejada(linha(sl, a[0], a[1], b[0], b[1], '8A8FA8', 1.4))
+        _beco(sl, *pts[-1])
+    for k, via in enumerate(vias):
+        kx, ky = cantos_xy[k]
+        card = arredondado(sl, kx, ky, cw_, chh, 0.16, cor=BRANCO, borda='E3E3E3', esp=0.75)
+        sombra(card, blur=0.25, dist=0.05, alfa=0.12)
+        retangulo(sl, kx + 0.18, ky + 0.2, 0.06, chh - 0.4, LARANJA_A)
+        texto(sl, kx + 0.36, ky + 0.12, cw_ - 0.5, 0.3, via['titulo'], fonte=INTER_SB, tam=12, entre=1.0)
+        texto(sl, kx + 0.36, ky + 0.42, cw_ - 0.5, 0.48, via.get('texto', ''), tam=9.5, entre=1.12)
+    ctx['cor_num'] = NAVY
 
 
 
