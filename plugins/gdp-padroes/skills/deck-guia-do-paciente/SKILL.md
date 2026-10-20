@@ -126,6 +126,23 @@ Regras que vêm junto:
 - **O mosaico roxo+laranja não se mistura com as famílias do brand book** no mesmo slide.
 - **QR só com destino real.** O campo `qr` recebe a URL; sem URL, o cartão não aparece.
 
+## Deck comercial e tech (B2B)
+
+Para a indústria, o médico ou investidor, o deck fala de produto, dados e operação, não
+só de impacto em saúde. Os layouts `ecossistema`, `arquitetura`, `blocos`,
+`duas_colunas`, `solucoes`, `telas` e `diferenciais` existem para isso: diagrama em vez
+de ilustração, print real em aparelho desenhado, número com fonte, navy com grade fina.
+
+- **Termos técnicos valem aqui** (PCDT, ANS, PBM, PSP): o leitor é do setor. O de-para
+  do paciente continua valendo em qualquer citação do que o paciente lê.
+- **Print real do produto** entra pelos campos `tela`, `telas` e `tela_desktop`, com
+  caminho relativo ao envelope. Sem print, use o esquema desenhado de `solucoes`, que se
+  apresenta como ilustração; nunca monte uma tela falsa com dados inventados.
+- **Ilustração genérica** (clip-art, labirinto 3D, bonecos) sai e dá lugar a um layout
+  de diagrama.
+- **Afirmação sobre IA e infraestrutura** só com o que a empresa declara. Sem nome de
+  modelo, fornecedor ou certificação que não esteja no material de origem.
+
 ## Catálogo de fotos (`assets/fotos/`)
 
 | Arquivo | Momento | Bom para |

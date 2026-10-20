@@ -28,6 +28,13 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 | `passos_lista` | Passos dos e-mails aprovados | Como usar, com o celular ao lado |
 | `beneficios` | Barras roxas do e-mail "Sem labirinto" | Vias de acesso, benefícios |
 | `assinatura` | Rodapé dos e-mails aprovados | Fecho de campanha, com QR |
+| `ecossistema` | Hub e vias de acesso | Dor (`fragmentado`, navy) e solução (`conectado`, celular no centro) |
+| `arquitetura` | Diagrama de camadas | IA, dados, governança: fontes → núcleo → públicos |
+| `blocos` | Cartões numerados | Problemas, pilares, premissas (2 a 4) |
+| `duas_colunas` | Claro x navy com checks | Valor por público |
+| `solucoes` | Colunas de cor por produto | Portfólio, modelo de negócio |
+| `telas` | Celulares em escada | Fluxo de produto em telas reais |
+| `diferenciais` | Texto + painel navy de números | Por que somos únicos, com fonte |
 
 ## capa
 - `titulo*` em GC Quark, até duas linhas (use `\n`).
@@ -111,4 +118,37 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 ## assinatura
 - `titulo*` (`==**trecho**==` em lima).
 - `video` (legenda do botão), `qr` (URL), `legal` (linha de direitos). Sem número.
+
+## Envelope
+- `rodape`: linha de confidencialidade em todo slide de conteúdo (book comercial).
+
+## ecossistema
+- `titulo*`, `nos*`: 4 a 6 `{titulo, texto}`.
+- `modo` (`conectado` padrão ou `fragmentado`), `centro` (rótulo no modo fragmentado),
+  `etiqueta`, `texto`, `tela_mobile`.
+
+## arquitetura
+- `titulo*`, `entradas*` (4 a 6 fontes), `camadas*` (3 ou 4 `{titulo, texto}`), `saidas*` (2 a 4).
+- `etiqueta`, `texto`, `rotulo_entradas`, `rotulo_nucleo`, `rotulo_saidas`.
+- Só afirme o que a empresa tem: nome de modelo, nuvem ou certificação não entram sem fonte.
+
+## blocos
+- `titulo*`, `blocos*`: 2 a 4 `{titulo, texto, tag, indice}`.
+- `etiqueta`, `texto`, `destaque` (índice do bloco navy).
+
+## duas_colunas
+- `titulo*`, `colunas*`: 2 `{titulo, tag, itens}` (até 5 itens). A segunda sai em navy.
+
+## solucoes
+- `titulo*`, `solucoes*`: 2 a 4 `{publico, nome, itens, rodape}` e um visual: `tela`
+  (print, num notebook), `mascote` (imagem num círculo) ou nenhum (esquema de interface
+  desenhado, que é ilustração e não print). `cores` troca as cores das colunas.
+
+## telas
+- `titulo*`, `telas*`: 3 ou 4 `{tela, rotulo}` com prints reais do produto.
+- `etiqueta`, `texto`, `itens`.
+
+## diferenciais
+- `titulo*`, `numeros*`: 3 ou 4 `{valor, rotulo}`, `fonte*`.
+- `etiqueta`, `texto`, `citacao`, `tam_valor`.
 
