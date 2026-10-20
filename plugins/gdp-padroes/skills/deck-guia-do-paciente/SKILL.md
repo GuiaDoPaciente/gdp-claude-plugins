@@ -39,7 +39,8 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
    ele, escreva o arco você mesmo e diga isso ao usuário.
 2. **Escolha um layout por slide** em `referencia/layouts.md`. O catálogo existe para
    que ninguém invente slide fora do KV. Se nenhum serve, diga qual falta, não improvise.
-3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json`. Caminho de foto e de
+3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json` (institucional) ou
+   `scripts/exemplo-campanha.json` (variáveis das peças aprovadas). Caminho de foto e de
    print é relativo a `assets/` ou ao próprio envelope.
 4. **Gere:**
    ```bash
@@ -74,6 +75,12 @@ próprio brand book faz. São duas composições: **capa** (págs. 1 e 20, em `m
 mosaico à mão nem com outro script: se o brand book ganhar composição nova, rode
 `scripts/extrair_mosaicos.py` sobre o PDF novo (precisa de `pymupdf`).
 
+As peças aprovadas da campanha trouxeram mais duas, em roxo e laranja: **aprovado-canto**
+(4 × 2, do post "Tem receita na mão") e **aprovado-faixa** (6 × 2, do rodapé dos
+e-mails). Elas chegaram em bitmap, então foram reconstruídas célula a célula em
+`scripts/mosaicos_aprovados.py`, com as mesmas primitivas das peças. Composição nova de
+peça aprovada entra lá, descrita célula a célula, e nunca por sorteio.
+
 **Cor.** Navy `#171B33` é a base escura de todas as famílias. Lima `#9FC418` destaca
 trecho de título, sobre navy ou em corpo grande (32 pt ou mais) sobre branco, como no
 site. Em texto pequeno sobre branco, lima não passa contraste: use navy em SemiBold.
@@ -94,6 +101,31 @@ cantos da tela (ver o preset em `scripts/telas.json`) antes de usar a foto.
 "Digite o nome do medicamento… / BUSCAR AGORA", a grade fina sobre navy e os pontos
 lima. Nada de circuito, holograma ou código na tela.
 
+## Variáveis das peças aprovadas (campanha out/2026)
+
+Cinco peças aprovadas (três posts e dois e-mails) ampliam o que o brand book mostra. O
+gerador as transforma em seis layouts: `chamada`, `moldura`, `hero`, `passos_lista`,
+`beneficios` e `assinatura`. O que elas ensinam e vale para qualquer desdobramento:
+
+| Variável | Como é nas peças | Onde o gerador aplica |
+|---|---|---|
+| Título com contraste de peso | Inter Tight Light com trechos em Bold de verdade, entrelinha justa: "**Tem receita na mão** / e não sabe por **onde** / **começar?**" | `**trecho**` em qualquer título de Inter Tight vira a face Bold |
+| Verde-escuro no título | `#004B24` sobre branco, com apoio em lima | `chamada`, `beneficios`, `assinatura` |
+| Moldura de cor | Painel lima `#9FC418`, laranja `#E55811` ou roxo `#5B296E` com a foto recortada dentro, título branco embaixo | `moldura` (`cor`), `hero` |
+| Frase gigante minúscula | Chamada em caixa-alta leve ("COMO USAR O") e a frase em Inter Tight ExtraBold minúscula ("guia do paciente", "sem labirinto.") | `hero` |
+| Passos com círculo vazado | Número em círculo de traço fino, título em Bold, texto cinza | `passos_lista` |
+| Pílula de ação | Lima, texto branco, seta: "Faça sua busca agora →" | campo `cta` |
+| Barras de benefício | Barra roxa com ícone em círculo branco de borda roxa | `beneficios` |
+| Linhas de construção | Fios finos de círculo e reta na grade do mosaico, cinza no branco e brancos na foto, sempre atrás | `chamada` |
+| Assinatura | Logo com ".com.br", cartão de QR com "Aponte a câmera do seu celular e faça sua pesquisa.", botão de vídeo | `logo_dominio`, campo `qr`, `assinatura` |
+
+Regras que vêm junto:
+- **Uma cor de moldura por slide**, e no máximo duas cores de moldura por deck.
+- **Lima em texto sobre branco só como nas peças**: apoio de 18 pt ou mais logo abaixo
+  de um título verde. Fora disso, a regra de contraste de cima vale.
+- **O mosaico roxo+laranja não se mistura com as famílias do brand book** no mesmo slide.
+- **QR só com destino real.** O campo `qr` recebe a URL; sem URL, o cartão não aparece.
+
 ## Catálogo de fotos (`assets/fotos/`)
 
 | Arquivo | Momento | Bom para |
@@ -102,6 +134,8 @@ lima. Nada de circuito, holograma ou código na tela.
 | `medicamento-cartela.jpg` | Mãos segurando cartelas de comprimido | Medicamento, uso contínuo, custo do tratamento |
 | `cuidador-paciente-celular.jpg` | Casal idoso, um cuida do outro, celular na mão | Cuidador, apoio, família |
 | `paciente-consultando-guia.jpg` | Mão com celular na home do Guia, notebook com o site ao fundo | Produto, busca, tecnologia |
+| `consulta-paciente-idosa.jpg` | Paciente idosa sorri para a médica, que preenche a ficha | Consulta, primeira receita. Da peça aprovada: resolução baixa, use em moldura até ~6 pol |
+| `medica-atende-paciente.jpg` | Médica atende paciente de costas, estetoscópio, olhar no papel | Consulta, relação médico-paciente. Da peça aprovada: até ~5 pol |
 | `parceria-reuniao.jpg` | Aperto de mão em reunião com equipe de saúde | **Só** parceria, indústria, B2B. Nunca para falar do paciente |
 
 `_base/` guarda a foto original antes da troca de tela; não use direto no deck.

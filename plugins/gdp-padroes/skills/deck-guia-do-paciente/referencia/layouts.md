@@ -22,6 +22,12 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 | `vidro` | Cartões translúcidos das págs. 9 a 15 | Mensagem-síntese sobre foto inteira |
 | `topicos` | Painel navy do template | 3 ou 4 tópicos numerados |
 | `fecho` | Pág. 20 "Obrigado." | Encerramento e contato |
+| `chamada` | Post aprovado "Tem receita na mão" | Abertura de campanha, pergunta do paciente |
+| `moldura` | Posts aprovados com painel lima/laranja | Mensagem com foto de consulta |
+| `hero` | Topo dos e-mails aprovados | Abertura forte, divisor com frase |
+| `passos_lista` | Passos dos e-mails aprovados | Como usar, com o celular ao lado |
+| `beneficios` | Barras roxas do e-mail "Sem labirinto" | Vias de acesso, benefícios |
+| `assinatura` | Rodapé dos e-mails aprovados | Fecho de campanha, com QR |
 
 ## capa
 - `titulo*` em GC Quark, até duas linhas (use `\n`).
@@ -77,3 +83,32 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 ## fecho
 - `contato`: lista de linhas. `palavra` (padrão "Obrigado."), `dominio`,
   `familia` (padrão `navy`, como no brand book).
+
+## chamada
+- `foto*`, `titulo*` (Light com `**Bold**`, em verde `#004B24`).
+- `texto` (apoio em lima, 18 pt), `fecho` (linha final em lima, use `**`), `qr` (URL),
+  `foco`, `tam` (padrão 40), `mosaico` (padrão `aprovado-canto`). Sem número de página.
+
+## moldura
+- `foto*`, `titulo*` (branco; `**Bold**`).
+- `cor` (`lima` padrão, `laranja`, `roxo`, `verde`, `navy`), `texto`, `foto_fundo`,
+  `foco`, `foco_fundo`, `qr`, `tam` (padrão 30).
+
+## hero
+- `foto*`, `titulo*` — minúsculo, curto, até duas linhas: "guia do\npaciente".
+- `chamada` (caixa-alta leve acima), `apoio`, `cor` (`laranja` padrão ou `lima`),
+  `video` (`true` põe o botão de play sobre a foto), `tam` (padrão 88).
+
+## passos_lista
+- `titulo*` (`**Bold**` no começo), `passos*`: 3 ou 4 `{titulo, texto}`.
+- `cta`, `tela_mobile`, `tela_mobile_2` (segundo celular).
+
+## beneficios
+- `titulo*` — a frase-assinatura, com `==**trecho**==` em lima.
+- `beneficios*`: 2 a 4 `{texto, icone}`; `icone` é um caractere ("+", "♡", "%").
+- `etiqueta`, `tam`.
+
+## assinatura
+- `titulo*` (`==**trecho**==` em lima).
+- `video` (legenda do botão), `qr` (URL), `legal` (linha de direitos). Sem número.
+

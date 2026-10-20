@@ -6,8 +6,9 @@ O envelope lista slides, cada um com um `layout` do catálogo abaixo. Toda decis
 identidade (fontes, paletas, mosaicos, fotos, telas) mora aqui, para que o deck saia
 igual ao brand book de abril/2026 e ao site, sem depender de quem monta.
 
-Catálogo: capa, secao, foto_texto, editorial, passos, cards, perfis, produto, numeros,
-vidro, topicos, fecho. Campos de cada um em ../referencia/layouts.md.
+Catálogo do brand book: capa, secao, foto_texto, editorial, passos, cards, perfis,
+produto, numeros, vidro, topicos, fecho. Das peças aprovadas (out/2026): chamada,
+moldura, hero, passos_lista, beneficios, assinatura. Campos em ../referencia/layouts.md.
 
 Marcação de texto: **forte** vira peso forte; ==destaque== vira a cor de destaque do
 fundo (lima no escuro e nos títulos grandes, amarelo no laranja).
@@ -67,6 +68,14 @@ FUNDO_SECAO = {'verde': ('4FAD3B', 'FFFFFF'), 'quente': ('F7B537', 'FFFFFF'),
                'azul': ('14152A', '8A8FA8'), 'multicor': ('FFFFFF', 'EF8022'),
                'navy': ('14152A', '8A8FA8')}
 TINTA = '041335'         # cor do GC Quark na capa e no fecho do brand book
+
+# Peças aprovadas da campanha (out/2026): ampliam a paleta do brand book.
+VERDE_TITULO = '004B24'  # título sobre branco nas peças ("Tem receita na mão")
+ROXO = '5B296E'          # barras de benefício e mosaico roxo+laranja
+LARANJA_A = 'E55811'     # moldura e rodapé laranja das peças
+LARANJA_A2 = 'EE8021'
+INTER_XB = 'Inter Tight ExtraBold'   # o "guia do paciente" gigante do e-mail
+MOLDURA = {'lima': LIMA, 'laranja': LARANJA_A, 'roxo': ROXO, 'verde': VERDE_TITULO, 'navy': NAVY}
 
 
 def I(v):
@@ -301,6 +310,9 @@ def texto(sl, x, y, w, h, conteudo, fonte=INTER, tam=14, cor=NAVY, destaque=LIMA
                 pedaco = pedaco[2:-2]
                 if forte:
                     fnt = forte
+                elif fonte.startswith(INTER):
+                    # negrito de verdade: a face Bold da família, não Light/Medium engrossada
+                    fnt, neg = INTER, True
                 else:
                     neg = True
             if maiusc:
@@ -809,6 +821,240 @@ def L_fecho(sl, d, ctx):
     texto(sl, 8.6, 6.75, 4.2, 0.3, d.get('dominio', 'guiadopaciente.com.br'), tam=11, cor=CINZA)
 
 
+# ---------------------------------------------------------------- peças aprovadas
+
+def logo_dominio(sl, variante, x, y, w, cor=NAVY):
+    """Logo com ".com.br" colado ao "paciente", como na assinatura das peças."""
+    h = logo(sl, variante, x, y, w)
+    em = h * 0.30                                # corpo do ".com.br" em polegadas
+    texto(sl, x + w * 0.955, y + h * 0.895 - em * 0.93, w * 0.6, em * 1.3, '.com.br',
+          fonte=INTER_M, tam=em * 72, cor=cor, entre=1.0, quebra=False)
+    return h
+
+
+def cta(sl, x, y, rotulo, cor=LIMA, tam=15):
+    """Pílula de ação das peças: fundo lima, texto branco e seta."""
+    w = largura_texto(rotulo + '  →', 'InterTight-Medium.ttf', tam) + 0.75
+    h = tam / 72 * 2.3
+    arredondado(sl, x, y, w, h, h / 2, cor=cor)
+    texto(sl, x, y, w, h, rotulo + '  →', fonte=INTER_M, tam=tam, cor=BRANCO, alinh='c', ancora='m')
+    return w, h
+
+
+def numero_vazado(sl, x, y, n, d=0.56, cor=NAVY):
+    circulo(sl, x, y, d, borda=cor, esp=1.1)
+    texto(sl, x, y, d, d, str(n), fonte=INTER, tam=d * 34, cor=cor, alinh='c', ancora='m')
+
+
+def _contorno(sh, cor, esp, alfa):
+    sh.line.color.rgb = rgb(cor)
+    sh.line.width = Pt(esp)
+    clr = sh.line._get_or_add_ln().find(qn('a:solidFill')).find(qn('a:srgbClr'))
+    etree.SubElement(clr, qn('a:alpha')).set('val', str(int(alfa * 100000)))
+
+
+def linhas_construcao(sl, circulos=(), retas=(), cor='C9CCD3', esp=0.75, alfa=0.9):
+    """Fios finos de círculos e retas da grade do mosaico, ao fundo (posts aprovados).
+    Brancos sobre foto, cinza-claro sobre branco. Nunca na frente de texto."""
+    for cx, cy, r in circulos:
+        sh = sl.shapes.add_shape(MSO_SHAPE.OVAL, I(cx - r), I(cy - r), I(2 * r), I(2 * r))
+        sh.fill.background()
+        sh.shadow.inherit = False
+        _contorno(sh, cor, esp, alfa)
+    for x1, y1, x2, y2 in retas:
+        linha(sl, x1, y1, x2, y2, cor, esp, alfa=alfa)
+
+
+def qr(sl, x, y, w, url, legenda=None, cor_legenda=CINZA, legenda_esq=True):
+    """Cartão branco com QR para o site e a chamada "Aponte a câmera"."""
+    try:
+        import io
+        import segno
+    except ImportError:
+        print('aviso: instale segno para gerar o QR (pip install segno); QR omitido', file=sys.stderr)
+        return
+    cartao = arredondado(sl, x, y, w, w, w * 0.08, cor=BRANCO)
+    sombra(cartao, blur=0.15, dist=0.03, alfa=0.12)
+    buf = io.BytesIO()
+    segno.make(url, error='m').save(buf, kind='png', scale=12, border=0, dark='#000000')
+    buf.seek(0)
+    m = w * 0.12
+    sl.shapes.add_picture(buf, I(x + m), I(y + m), I(w - 2 * m), I(w - 2 * m))
+    if legenda:
+        lw = 2.4
+        lx = x - lw - 0.2 if legenda_esq else x + w + 0.2
+        texto(sl, lx, y, lw, w, legenda, tam=12.5, cor=cor_legenda, alinh='r' if legenda_esq else 'l',
+              ancora='m', entre=1.15)
+
+
+def play(sl, x, y, d, legenda=None):
+    """Botão de vídeo das peças: círculo branco translúcido com triângulo."""
+    arredondado(sl, x, y, d, d, d / 2, cor=BRANCO, alfa=0.3)
+    t = sl.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE, I(x + d * 0.38), I(y + d * 0.3), I(d * 0.36), I(d * 0.4))
+    t.rotation = 90
+    t.fill.solid()
+    t.fill.fore_color.rgb = rgb(BRANCO)
+    t.line.fill.background()
+    t.shadow.inherit = False
+    if legenda:
+        texto(sl, x + d + 0.25, y, 3.5, d, legenda, tam=14, cor=BRANCO, ancora='m', entre=1.15)
+
+
+def L_chamada(sl, d, ctx):
+    """Post aprovado "Tem receita na mão": título verde com contraste de peso, apoio em
+    lima, foto com canto grande e o mosaico roxo+laranja no canto."""
+    fundo(sl, BRANCO)
+    fx = 6.9
+    fw = W - fx
+    cel = fw / 4
+    linhas_construcao(sl, circulos=[(fx - cel, H, cel), (fx - 2 * cel, H, cel), (fx, H - cel, cel)],
+                      retas=[(fx - cel, H - 2 * cel, fx - cel, H), (0, H - cel, fx, H - cel),
+                             (fx - 2 * cel, H - 2 * cel, fx, H - 2 * cel)])
+    foto(sl, d['foto'], fx, 0, fw, H, foco=tuple(d.get('foco', (0.5, 0.4))), base=ctx['base'], tl=0, tr=2.2)
+    linhas_construcao(sl, circulos=[(fx + cel, H - 2 * cel, cel)], cor=BRANCO, alfa=0.85)
+    mosaico(sl, d.get('mosaico', 'aprovado-canto'), fx, H - 2 * cel, cel)
+    texto(sl, M, 0.55, fx - M - 0.45, 2.5, d['titulo'], fonte=INTER_L, tam=d.get('tam', 40),
+          cor=VERDE_TITULO, entre=0.98, track=-0.03, forte=None, destaque=LIMA)
+    y = 2.85
+    if d.get('texto'):
+        texto(sl, M, y, fx - M - 1.25, 1.2, d['texto'], fonte=INTER, tam=18, cor=LIMA, entre=1.15)
+        y += 1.1
+    if d.get('fecho'):
+        texto(sl, M, y, fx - M - 1.25, 0.45, d['fecho'], fonte=INTER, tam=18, cor=LIMA, forte=None, entre=1.1)
+    if d.get('qr'):
+        logo_dominio(sl, 'logo-lima-navy', M, 4.85, 2.3)
+        qr(sl, M, H - 1.5, 1.05, d['qr'], legenda='Aponte a câmera do\nseu celular e faça\nsua pesquisa.',
+           legenda_esq=False)
+    else:
+        logo_dominio(sl, 'logo-lima-navy', M, H - 1.55, 2.3)
+    ctx['sem_numero'] = True                     # o mosaico ocupa o canto do número
+
+
+def L_moldura(sl, d, ctx):
+    """Posts aprovados com moldura colorida: foto ao fundo, painel lima (ou laranja)
+    com a foto recortada em cima e o título branco embaixo; logo em cartão branco."""
+    foto(sl, d.get('foto_fundo', d['foto']), 0, 0, W, H, foco=tuple(d.get('foco_fundo', (0.6, 0.5))),
+         base=ctx['base'])
+    cor = MOLDURA.get(d.get('cor', 'lima'), d.get('cor', LIMA))
+    px, py, pw, ph = 0.55, 0.45, 6.2, H - 0.9
+    arredondado(sl, px, py, pw, ph, 0.25, cor=cor)
+    foto(sl, d['foto'], px + 0.22, py + 0.22, pw - 0.44, 3.35, foco=tuple(d.get('foco', (0.5, 0.4))),
+         base=ctx['base'], tl=0.16, tr=0.16, br=0.16, bl=0.16)
+    texto(sl, px + 0.35, py + 3.8, pw - 0.6, 1.5, d['titulo'], fonte=INTER_L, tam=d.get('tam', 30),
+          cor=BRANCO, entre=0.98, track=-0.03, forte=None, destaque=BRANCO)
+    if d.get('texto'):
+        texto(sl, px + 0.35, py + 5.25, pw - 0.6, 1.3, d['texto'], tam=14, cor=BRANCO, entre=1.25, forte=None)
+    cw, ch = 4.3, 1.45
+    cx, cy = W - cw - 0.45, H - ch - 0.75
+    cartao = arredondado(sl, cx, cy, cw, ch, 0.2, cor=BRANCO)
+    sombra(cartao, blur=0.3, dist=0.06, alfa=0.15)
+    if d.get('qr'):
+        logo_dominio(sl, 'logo-lima-navy', cx + 0.3, cy + 0.42, 2.0)
+        qr(sl, cx + cw - 1.2, cy + 0.17, 1.1, d['qr'])
+    else:
+        logo_dominio(sl, 'logo-lima-navy', cx + 0.45, cy + 0.35, 2.7)
+    ctx['cor_num'] = BRANCO
+
+
+def L_hero(sl, d, ctx):
+    """Topo dos e-mails aprovados: painel de cor com foto, chamada em caixa-alta leve e
+    a frase gigante em Inter Tight ExtraBold minúscula."""
+    fundo(sl, BRANCO)
+    cor = MOLDURA.get(d.get('cor', 'laranja'), d.get('cor', LARANJA_A))
+    arredondado(sl, 0.4, 0.4, W - 0.8, H - 0.8, 0.3, cor=cor)
+    fx = 7.25
+    foto(sl, d['foto'], fx, 0.7, W - fx - 0.7, H - 1.4, foco=tuple(d.get('foco', (0.5, 0.4))),
+         base=ctx['base'], tl=0.2, tr=0.2, br=0.2, bl=0.2)
+    if d.get('video'):
+        play(sl, fx + (W - fx - 0.7) / 2 - 0.55, H / 2 - 0.55, 1.1)
+    y = 1.2
+    if d.get('chamada'):
+        texto(sl, 1.0, y, fx - 1.4, 0.5, d['chamada'], fonte=INTER_L, tam=24, cor=BRANCO, maiusc=True)
+        y += 0.55
+    texto(sl, 0.95, y, fx - 1.2, 3.6, d['titulo'], fonte=INTER_XB, tam=d.get('tam', 88), cor=BRANCO,
+          entre=0.82, track=-0.04)
+    if d.get('apoio'):
+        texto(sl, 1.0, H - 1.75, fx - 1.6, 0.9, d['apoio'], fonte=INTER_SB, tam=18, cor=BRANCO, entre=1.2,
+              forte=None)
+    ctx['cor_num'] = BRANCO
+
+
+def L_passos_lista(sl, d, ctx):
+    """Passos dos e-mails aprovados: número em círculo vazado, título forte, texto
+    cinza e a pílula lima de ação; o celular com o site ao lado."""
+    fundo(sl, BRANCO)
+    tw = 7.0
+    texto(sl, M, 0.55, tw, 1.5, d['titulo'], fonte=INTER_L, tam=28, cor=NAVY, entre=1.05, track=-0.02,
+          forte=None, destaque=VERDE_TITULO)
+    ps = d['passos']
+    passo = min(1.45, 4.2 / len(ps))
+    y = 2.2
+    for i, p in enumerate(ps, start=1):
+        numero_vazado(sl, M, y, i)
+        t = p['titulo'] if '**' in p['titulo'] else f"**{p['titulo']}**"
+        texto(sl, M + 0.8, y - 0.02, tw - 0.8, 0.5, t, fonte=INTER, tam=21, cor=NAVY,
+              forte=None, entre=1.0, track=-0.03)
+        texto(sl, M + 0.8, y + 0.47, tw - 0.8, passo - 0.5, p.get('texto', ''), tam=14, cor=CINZA, entre=1.2)
+        y += passo
+    if d.get('cta'):
+        cta(sl, M, min(y + 0.1, H - 0.95), d['cta'])
+    px = 8.3
+    arredondado(sl, px, 0.55, W - px - M, H - 1.1, 0.3, cor=PAPEL)
+    w = 2.35
+    celular(sl, px + (W - px - M) / 2 - w / 2 - 0.55, 0.95, w, d.get('tela_mobile', 'site/home-mobile.png'))
+    if d.get('tela_mobile_2'):
+        celular(sl, px + (W - px - M) / 2 + 0.2, 1.9, w * 0.9, d['tela_mobile_2'])
+
+
+def L_beneficios(sl, d, ctx):
+    """Barras roxas de benefício com ícone em círculo (e-mail "Sem labirinto") e a
+    frase-assinatura em verde com trechos fortes em lima."""
+    fundo(sl, BRANCO)
+    tw = 5.4
+    if d.get('etiqueta'):
+        etiqueta(sl, M, 0.9, d['etiqueta'])
+    texto(sl, M, 1.55, tw, 3.6, d['titulo'], fonte=INTER_L, tam=d.get('tam', 32), cor=VERDE_TITULO,
+          entre=1.05, track=-0.03, forte=None, destaque=LIMA)
+    logo_dominio(sl, 'logo-lima-navy', M, H - 1.45, 2.2)
+    bs = d['beneficios']
+    bx, bw = 6.6, W - 6.6 - M
+    bh = 0.95
+    gap = 0.3
+    y = (H - len(bs) * bh - (len(bs) - 1) * gap) / 2
+    for b in bs:
+        barra = arredondado(sl, bx + bh / 2, y, bw - bh / 2, bh, 0.22, cor=ROXO)
+        cantos(barra, bw - bh / 2, bh, tl=0, bl=0, tr=0.22, br=0.22)
+        circulo(sl, bx, y, bh, cor=BRANCO, borda=ROXO, esp=2.5)
+        texto(sl, bx, y, bh, bh, b.get('icone', '+'), fonte=INTER_SB, tam=24, cor=ROXO, alinh='c', ancora='m')
+        texto(sl, bx + bh + 0.3, y, bw - bh - 0.5, bh, b['texto'], fonte=INTER_M, tam=17, cor=BRANCO,
+              ancora='m', entre=1.1)
+        y += bh + gap
+
+
+def L_assinatura(sl, d, ctx):
+    """Rodapé dos e-mails aprovados como fecho: frase e logo em cima, faixa de mosaico
+    roxo+laranja e o rodapé laranja com vídeo, QR e linha legal."""
+    fundo(sl, BRANCO)
+    cel = W / 6
+    topo = H - 2 * cel + 0.55
+    mosaico(sl, 'aprovado-faixa', 0, topo, cel)
+    retangulo(sl, 0, topo + 2 * cel - 0.02, W, 1, LARANJA_A)
+    texto(sl, M, 0.6, 8.2, 1.9, d['titulo'], fonte=INTER_L, tam=d.get('tam', 32), cor=VERDE_TITULO,
+          entre=1.05, track=-0.03, forte=None, destaque=LIMA)
+    logo_dominio(sl, 'logo-lima-navy', W - 3.3 - M, 0.75, 3.0)
+    yb = topo + cel
+    if d.get('video'):
+        play(sl, 2.55, yb + 0.55, 0.85, d['video'])
+    if d.get('qr'):
+        qr(sl, W - 1.55 - M, yb + 0.3, 1.2, d['qr'], legenda='Aponte a câmera do\nseu celular e faça\nsua pesquisa.',
+           cor_legenda=BRANCO)
+    if d.get('legal'):
+        texto(sl, M, H - 0.32, W - 2 * M, 0.25, d['legal'], tam=9, cor=BRANCO, alinh='c')
+    ctx['cor_num'] = BRANCO
+    ctx['sem_numero'] = True
+
+
+
 LAYOUTS = {k[2:]: v for k, v in globals().items() if k.startswith('L_')}
 
 
@@ -823,7 +1069,7 @@ def gerar(env, saida, base=None):
         if lay not in LAYOUTS:
             raise SystemExit(f'layout desconhecido: {lay}. Use um de: {", ".join(sorted(LAYOUTS))}')
         LAYOUTS[lay](sl, d, ctx)
-        if lay not in ('capa',) and d.get('numerar', True):
+        if lay not in ('capa',) and d.get('numerar', True) and not ctx.get('sem_numero'):
             numero_pagina(sl, i, ctx['cor_num'])
         if d.get('notas'):
             sl.notes_slide.notes_text_frame.text = d['notas']
