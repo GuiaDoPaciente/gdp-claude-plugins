@@ -13,5 +13,9 @@
 # fazer as mesmas perguntas na semana seguinte, sobre os mesmos itens.
 !.gdp-one-page/triagem.json
 
+# O que e de quem gera, e nao da casa: estado e rascunhos do metodo. A configuracao
+# local do one page (.gdp-one-page/config.json) ja fica fora pela regra de cima.
+.rumbo/
+
 # Saídas geradas pela skill de deck
 *.pptx

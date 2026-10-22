@@ -1,7 +1,7 @@
 {
   "name": "gdp-padroes",
-  "version": "0.4.0",
-  "description": "Binding do Guia do Paciente: sistema visual, gramatica de layout do template institucional, governanca de produto no Linear e skills derivadas. Delega o metodo para o plugin rumbo-core.",
+  "version": "0.5.0",
+  "description": "Binding do Guia do Paciente: sistema visual, contexto da casa, conectores (ProductOps) e as skills derivadas de deck, release notes, one page, estrategia, apostas e OKRs. Delega o metodo e a conducao para o plugin rumbo-core.",
   "author": {
     "name": "Rumbo"
   },
@@ -13,6 +13,15 @@
     "saude",
     "one-page",
     "roadmap",
-    "linear"
-  ]
+    "estrategia",
+    "apostas",
+    "okr",
+    "productops",
+    "linear",
+    "amplitude"
+  ],
+  "dependencies": [
+    "rumbo-core@rumbo"
+  ],
+  "mcpServers": "./.mcp.json"
 }

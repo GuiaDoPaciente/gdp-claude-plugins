@@ -1,0 +1,20 @@
+{
+  "name": "gdp",
+  "interface": {
+    "displayName": "Guia do Paciente"
+  },
+  "plugins": [
+    {
+      "name": "gdp-padroes",
+      "source": {
+        "source": "local",
+        "path": "./plugins/gdp-padroes"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

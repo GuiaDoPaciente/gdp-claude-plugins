@@ -5,13 +5,16 @@
   "owner": {
     "name": "Guia do Paciente"
   },
+  "allowCrossMarketplaceDependenciesOn": [
+    "rumbo"
+  ],
   "plugins": [
     {
       "name": "gdp-padroes",
       "displayName": "Padroes Guia do Paciente",
       "source": "./plugins/gdp-padroes",
-      "description": "Sistema visual do Guia do Paciente, gramatica do template institucional, e as skills de deck, release notes e one page. O one page publica um artifact de tres abas numa URL so: One page, Roadmap Conselho e Roadmap detalhado. Requer o plugin rumbo-core, do marketplace rumbo.",
-      "version": "0.4.0",
+      "description": "Sistema visual e contexto do Guia do Paciente, e as skills de deck, release notes, one page, estrategia, apostas e OKRs. Com a chave do ProductOps, one page e estrategia publicam la, com link publico; sem a chave, o one page sai num artifact do Claude como sempre. Depende do rumbo-core, do marketplace rumbo, que traz o metodo e a conducao.",
+      "version": "0.5.0",
       "author": {
         "name": "Rumbo"
       },
@@ -24,8 +27,12 @@
         "marca",
         "one-page",
         "roadmap",
+        "estrategia",
+        "apostas",
+        "okr",
+        "productops",
         "linear",
-        "conselho",
+        "amplitude",
         "farol"
       ],
       "defaultEnabled": true
