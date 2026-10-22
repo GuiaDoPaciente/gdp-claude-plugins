@@ -1,0 +1,100 @@
+{
+  "titulo": "Guia do Paciente · Campanha \"Tem receita na mão\"",
+  "slides": [
+    {
+      "layout": "chamada",
+      "foto": "fotos/consultorio-medico-paciente.jpg",
+      "foco": [
+        0.35,
+        0.5
+      ],
+      "titulo": "**Tem receita na mão**\ne não sabe por **onde**\n**começar?**",
+      "texto": "Gratuito pelo SUS, grátis na farmácia, pelo seu convênio, desconto na farmácia e apoio gratuito ao tratamento.",
+      "fecho": "**Tudo em um só lugar. Grátis.**",
+      "qr": "https://guiadopaciente.com.br"
+    },
+    {
+      "layout": "moldura",
+      "cor": "lima",
+      "foto": "fotos/consulta-paciente-idosa.jpg",
+      "foco": [
+        0.6,
+        0.45
+      ],
+      "foto_fundo": "fotos/consulta-paciente-idosa.jpg",
+      "titulo": "**Tem receita na mão**\ne não sabe por **onde começar?**",
+      "texto": "Todos os caminhos para o seu medicamento.\n**Tudo em um só lugar. Grátis.**",
+      "qr": "https://guiadopaciente.com.br"
+    },
+    {
+      "layout": "hero",
+      "cor": "laranja",
+      "foto": "fotos/cuidador-paciente-celular.jpg",
+      "foco": [
+        0.45,
+        0.4
+      ],
+      "video": true,
+      "chamada": "Como usar o",
+      "titulo": "guia do\npaciente",
+      "apoio": "Leva menos de 2 minutos."
+    },
+    {
+      "layout": "hero",
+      "cor": "lima",
+      "foto": "fotos/medica-atende-paciente.jpg",
+      "foco": [
+        0.6,
+        0.4
+      ],
+      "chamada": "Seu medicamento,",
+      "titulo": "sem\nlabirinto.",
+      "apoio": "O Guia do Paciente é gratuito e reúne todos os caminhos em um só lugar."
+    },
+    {
+      "layout": "passos_lista",
+      "titulo": "**Veja em 3 passos** como descobrir o melhor caminho para o seu medicamento:",
+      "passos": [
+        {
+          "titulo": "Você faz a busca",
+          "texto": "Digite o nome comercial ou o princípio ativo do medicamento."
+        },
+        {
+          "titulo": "Mapeamos os caminhos",
+          "texto": "Gratuito pelo SUS, grátis na farmácia, pelo seu convênio e apoio gratuito ao tratamento."
+        },
+        {
+          "titulo": "Comparamos as opções",
+          "texto": "Cobertura, documentação e locais mais próximos."
+        }
+      ],
+      "cta": "Faça sua busca agora"
+    },
+    {
+      "layout": "beneficios",
+      "titulo": "A ==**única solução**== que centraliza e democratiza os melhores caminhos ==**para adquirir seu medicamento.**==",
+      "beneficios": [
+        {
+          "icone": "+",
+          "texto": "Gratuito pelo SUS e grátis na farmácia"
+        },
+        {
+          "icone": "♡",
+          "texto": "Pelo seu convênio"
+        },
+        {
+          "icone": "%",
+          "texto": "Desconto na farmácia e apoio gratuito ao tratamento"
+        }
+      ]
+    },
+    {
+      "layout": "assinatura",
+      "titulo": "Conhece alguém que precisa?\n==**Encaminhe o Guia do Paciente.**==",
+      "video": "Saiba mais sobre o\n**Guia do Paciente.**",
+      "qr": "https://guiadopaciente.com.br",
+      "legal": "© 2026 Guia do Paciente. Todos os direitos reservados · Marca registrada"
+    }
+  ],
+  "saida": "exemplo-campanha.pptx"
+}

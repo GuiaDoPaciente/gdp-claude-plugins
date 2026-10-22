@@ -68,10 +68,23 @@ cobre o resto com a faixa da página. Os vetores extraídos estão em
 - **Tom de voz** (pág. 7): humano e empático, claro e objetivo, confiável e
   transparente, acessível e inclusivo, seguro e orientador.
 
+### Variáveis das peças aprovadas (campanha out/2026)
+
+Três posts e dois e-mails aprovados, todos na linha "Tem receita na mão": eles ampliam o
+KV sem contrariar o brand book. Cores medidas nas peças: verde-escuro `#004B24` no título
+sobre branco, lima `#9FC418` no apoio e nos painéis, laranja `#E55811` e `#EE8021`, roxo
+`#5B296E` nas barras de benefício, cinza `#EEF0F2` no fundo da faixa de mosaico.
+Recursos novos: título Light com trechos em Bold, painel de cor com foto dentro, frase
+gigante minúscula em ExtraBold, passos com número em círculo vazado, pílula lima de
+ação, barras roxas com ícone, linhas de construção da grade, logo com ".com.br", cartão
+de QR. O mosaico roxo+laranja (com listras, anel e arco em faixas) é composição própria
+das peças, reconstruída em `skills/deck-guia-do-paciente/scripts/mosaicos_aprovados.py`.
+
 ### Divergência em aberto
 
 Os tokens de produto abaixo põem o verde-escuro `#004b24` como cor de autoridade; o
-brand book e o site põem o navy `#171B33`. Release notes e one page seguem os tokens;
+brand book e o site põem o navy `#171B33`. As peças aprovadas usam os dois: verde no
+título sobre branco, navy nos passos e no texto de interface. Release notes e one page seguem os tokens;
 o deck segue o brand book. **Aberto:** se os tokens do repositório vão migrar.
 
 ## A identidade de produto (tokens do repositório)

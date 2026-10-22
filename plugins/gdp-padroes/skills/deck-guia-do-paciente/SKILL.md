@@ -11,14 +11,7 @@ description: >-
 
 # deck-guia-do-paciente
 
-> **Onde estão os arquivos.** `${CLAUDE_PLUGIN_ROOT}` é a raiz do plugin gdp-padroes:
-> a pasta que contém `contexto/`, `temas/` e `skills/`, duas acima deste SKILL.md. O
-> Claude Code a define. Em outro agente (o Codex, por exemplo), troque pela raiz real
-> ao ler um caminho e ao rodar um comando, ou defina a variável no mesmo comando:
-> `CLAUDE_PLUGIN_ROOT=<raiz> node ...`. `${CLAUDE_SKILL_DIR}` é a pasta deste SKILL.md.
-> Os arquivos do método são do `rumbo-core`, e a skill dele os resolve pela raiz dele.
-
-Binding. Método e condução no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
+Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`
 (tom e vocabulário) e `${CLAUDE_PLUGIN_ROOT}/contexto/sistema-visual.md`, seção
 **KV do brand book**, que é a autoridade visual deste deck.
 
@@ -37,31 +30,28 @@ Binding. Método e condução no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}
 - `.pptx` gerado por `scripts/gerar_deck.py` a partir de um envelope JSON. Formas
   nativas e editáveis: o mosaico (vetor do brand book), os cartões e os aparelhos são
   shapes, não imagens.
-- Uma prévia renderizada, conferida slide a slide, antes de entregar (etapas qa e slides).
+- Uma prévia renderizada, conferida slide a slide, antes de entregar (ver FLUXO).
 
-## NAS ETAPAS DO MÉTODO
+## FLUXO
 
-A conversa é a do `rumbo-deck`, pelo mapa de etapas dele (`estado.mjs --time
-guiadopaciente`): pedido, storyline, lacunas, montar, qa, slides, checklist e entregar.
-O Guia troca o motor e a conferência; a história, a ordem e as paradas são do método.
-Sem o `rumbo-core`, escreva o arco você mesmo, siga a mesma ordem e diga isso ao usuário.
-
-- **storyline:** os títulos de ação aprovados viram os slides do envelope, um por título.
-- **montar:** escolha **um layout por slide** em `referencia/layouts.md`. O catálogo
-  existe para que ninguém invente slide fora do KV; se nenhum serve, diga qual falta, não
-  improvise. Escreva o envelope partindo de `scripts/exemplo-deck.json` (caminho de foto
-  e de print é relativo a `assets/` ou ao próprio envelope) e gere:
-  ```bash
-  python3 -m venv /tmp/gdp-deck && /tmp/gdp-deck/bin/pip install -q -r "${CLAUDE_SKILL_DIR}/scripts/requirements.txt"
-  /tmp/gdp-deck/bin/python "${CLAUDE_SKILL_DIR}/scripts/gerar_deck.py" envelope.json saida.pptx
-  ```
-- **qa e slides:** o `qa.sh` do método é para o motor dele, não para este. A conferência
-  aqui é a prévia: no Mac com PowerPoint, exporte para PDF por AppleScript
-  (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
-  `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em mais
-  linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de aparecer
-  `GCQuark`, `InterTight` e `PlayfairDisplay`). A régua de texto do método (travessão,
-  vocabulário proibido) vale sobre o texto do envelope.
+1. **Narrativa primeiro, layout depois.** Com o `rumbo-core` instalado, rode o fluxo
+   de narrativa do `rumbo-deck` (arco, uma ideia por slide, título que afirma). Sem
+   ele, escreva o arco você mesmo e diga isso ao usuário.
+2. **Escolha um layout por slide** em `referencia/layouts.md`. O catálogo existe para
+   que ninguém invente slide fora do KV. Se nenhum serve, diga qual falta, não improvise.
+3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json` (institucional) ou
+   `scripts/exemplo-campanha.json` (variáveis das peças aprovadas). Caminho de foto e de
+   print é relativo a `assets/` ou ao próprio envelope.
+4. **Gere:**
+   ```bash
+   python3 -m venv /tmp/gdp-deck && /tmp/gdp-deck/bin/pip install -q -r "${CLAUDE_SKILL_DIR}/scripts/requirements.txt"
+   /tmp/gdp-deck/bin/python "${CLAUDE_SKILL_DIR}/scripts/gerar_deck.py" envelope.json saida.pptx
+   ```
+5. **Confira a prévia.** No Mac com PowerPoint, exporte para PDF por AppleScript
+   (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
+   `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em
+   mais linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de
+   aparecer `GCQuark`, `InterTight` e `PlayfairDisplay`).
 
 ## O KV, em regras que o gerador já aplica e que o envelope não pode furar
 
@@ -85,6 +75,12 @@ próprio brand book faz. São duas composições: **capa** (págs. 1 e 20, em `m
 mosaico à mão nem com outro script: se o brand book ganhar composição nova, rode
 `scripts/extrair_mosaicos.py` sobre o PDF novo (precisa de `pymupdf`).
 
+As peças aprovadas da campanha trouxeram mais duas, em roxo e laranja: **aprovado-canto**
+(4 × 2, do post "Tem receita na mão") e **aprovado-faixa** (6 × 2, do rodapé dos
+e-mails). Elas chegaram em bitmap, então foram reconstruídas célula a célula em
+`scripts/mosaicos_aprovados.py`, com as mesmas primitivas das peças. Composição nova de
+peça aprovada entra lá, descrita célula a célula, e nunca por sorteio.
+
 **Cor.** Navy `#171B33` é a base escura de todas as famílias. Lima `#9FC418` destaca
 trecho de título, sobre navy ou em corpo grande (32 pt ou mais) sobre branco, como no
 site. Em texto pequeno sobre branco, lima não passa contraste: use navy em SemiBold.
@@ -105,6 +101,62 @@ cantos da tela (ver o preset em `scripts/telas.json`) antes de usar a foto.
 "Digite o nome do medicamento… / BUSCAR AGORA", a grade fina sobre navy e os pontos
 lima. Nada de circuito, holograma ou código na tela.
 
+## Variáveis das peças aprovadas (campanha out/2026)
+
+Cinco peças aprovadas (três posts e dois e-mails) ampliam o que o brand book mostra. O
+gerador as transforma em seis layouts: `chamada`, `moldura`, `hero`, `passos_lista`,
+`beneficios` e `assinatura`. O que elas ensinam e vale para qualquer desdobramento:
+
+| Variável | Como é nas peças | Onde o gerador aplica |
+|---|---|---|
+| Título com contraste de peso | Inter Tight Light com trechos em Bold de verdade, entrelinha justa: "**Tem receita na mão** / e não sabe por **onde** / **começar?**" | `**trecho**` em qualquer título de Inter Tight vira a face Bold |
+| Verde-escuro no título | `#004B24` sobre branco, com apoio em lima | `chamada`, `beneficios`, `assinatura` |
+| Moldura de cor | Painel lima `#9FC418`, laranja `#E55811` ou roxo `#5B296E` com a foto recortada dentro, título branco embaixo | `moldura` (`cor`), `hero` |
+| Frase gigante minúscula | Chamada em caixa-alta leve ("COMO USAR O") e a frase em Inter Tight ExtraBold minúscula ("guia do paciente", "sem labirinto.") | `hero` |
+| Passos com círculo vazado | Número em círculo de traço fino, título em Bold, texto cinza | `passos_lista` |
+| Pílula de ação | Lima, texto branco, seta: "Faça sua busca agora →" | campo `cta` |
+| Barras de benefício | Barra roxa com ícone em círculo branco de borda roxa | `beneficios` |
+| Linhas de construção | Fios finos de círculo e reta na grade do mosaico, cinza no branco e brancos na foto, sempre atrás | `chamada` |
+| Assinatura | Logo com ".com.br", cartão de QR com "Aponte a câmera do seu celular e faça sua pesquisa.", botão de vídeo | `logo_dominio`, campo `qr`, `assinatura` |
+
+Regras que vêm junto:
+- **Uma cor de moldura por slide**, e no máximo duas cores de moldura por deck.
+- **Lima em texto sobre branco só como nas peças**: apoio de 18 pt ou mais logo abaixo
+  de um título verde. Fora disso, a regra de contraste de cima vale.
+- **O mosaico roxo+laranja não se mistura com as famílias do brand book** no mesmo slide.
+- **QR só com destino real.** O campo `qr` recebe a URL; sem URL, o cartão não aparece.
+
+## Deck comercial e tech (B2B)
+
+**Claro primeiro.** A preferência do time é branco e laranja, com pouco fundo escuro:
+os layouts tech saem em branco com grade cinza e acentos laranja, e os painéis de
+destaque (`topicos`, `diferenciais`, `blocos`, `duas_colunas`) saem em laranja. Navy
+fica para quando pedirem (`tom: "navy"`, `painel: "navy"`), e no máximo um ou dois
+slides por deck. Fecho de deck comercial usa o mosaico colorido (`familia: "multicor"`).
+
+**O labirinto é a imagem da dor.** A fundadora gosta da ideia do labirinto para falar
+da jornada fragmentada. O layout `labirinto` a redesenha no KV: o paciente no centro,
+as vias de acesso nos cantos, cada caminho tracejado terminando num beco (×), e as dores
+listadas ao lado com marcadores de mosaico. Use-o no lugar do labirinto 3D antigo.
+
+A mandala com o celular no centro (`ecossistema`, modo `conectado`) está aprovada como
+slide de solução: não mude a composição.
+
+Para a indústria, o médico ou investidor, o deck fala de produto, dados e operação, não
+só de impacto em saúde. Os layouts `ecossistema`, `arquitetura`, `blocos`,
+`duas_colunas`, `solucoes`, `telas` e `diferenciais` existem para isso: diagrama em vez
+de ilustração, print real em aparelho desenhado, número com fonte, navy com grade fina.
+
+- **Termos técnicos valem aqui** (PCDT, ANS, PBM, PSP): o leitor é do setor. O de-para
+  do paciente continua valendo em qualquer citação do que o paciente lê.
+- **Print real do produto** entra pelos campos `tela`, `telas` e `tela_desktop`, com
+  caminho relativo ao envelope. Sem print, use o esquema desenhado de `solucoes`, que se
+  apresenta como ilustração; nunca monte uma tela falsa com dados inventados.
+- **Ilustração genérica** (clip-art, labirinto 3D, bonecos) sai e dá lugar a um layout
+  de diagrama.
+- **Afirmação sobre IA e infraestrutura** só com o que a empresa declara. Sem nome de
+  modelo, fornecedor ou certificação que não esteja no material de origem.
+
 ## Catálogo de fotos (`assets/fotos/`)
 
 | Arquivo | Momento | Bom para |
@@ -113,6 +165,8 @@ lima. Nada de circuito, holograma ou código na tela.
 | `medicamento-cartela.jpg` | Mãos segurando cartelas de comprimido | Medicamento, uso contínuo, custo do tratamento |
 | `cuidador-paciente-celular.jpg` | Casal idoso, um cuida do outro, celular na mão | Cuidador, apoio, família |
 | `paciente-consultando-guia.jpg` | Mão com celular na home do Guia, notebook com o site ao fundo | Produto, busca, tecnologia |
+| `consulta-paciente-idosa.jpg` | Paciente idosa sorri para a médica, que preenche a ficha | Consulta, primeira receita. Da peça aprovada: resolução baixa, use em moldura até ~6 pol |
+| `medica-atende-paciente.jpg` | Médica atende paciente de costas, estetoscópio, olhar no papel | Consulta, relação médico-paciente. Da peça aprovada: até ~5 pol |
 | `parceria-reuniao.jpg` | Aperto de mão em reunião com equipe de saúde | **Só** parceria, indústria, B2B. Nunca para falar do paciente |
 
 `_base/` guarda a foto original antes da troca de tela; não use direto no deck.
@@ -143,6 +197,6 @@ símbolo isolado em três cores. Respiro mínimo de 24 px na proporção do bran
 
 ## DELEGAÇÃO
 
-Carregue a skill `rumbo-deck` e siga a condução dela, etapa por etapa, com o binding
+Carregue a skill `rumbo-deck` para a narrativa e execute o fluxo dela com o binding
 acima. A produção visual é sempre a deste arquivo. Onde o método conflitar com este
-arquivo, **este arquivo vence**. A condução e a régua são do método.
+arquivo, **este arquivo vence**.
