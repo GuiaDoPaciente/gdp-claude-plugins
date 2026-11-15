@@ -3,7 +3,8 @@
 Lido por todas as skills deste cliente. Sistema visual e gramática de layout em
 `sistema-visual.md`. Como a casa liga o ProductOps, e a régua do RICE das apostas, em
 `productops.md`. Os conectores recomendados (Linear e Amplitude), em `conectores.md`. O
-que o Linear guarda e o que dele entra no roadmap, em `linear.md`.
+que o Linear guarda e o que dele entra no roadmap, em `linear.md`. O cérebro da casa (o
+porquê das decisões, com fonte), em `cerebro.md`.
 
 **O que é de quem gera não mora aqui.** Squad, desenho do one page, abas próprias de uma
 geração, URL de artifact e time do Linear de um squad ficam na pasta de trabalho

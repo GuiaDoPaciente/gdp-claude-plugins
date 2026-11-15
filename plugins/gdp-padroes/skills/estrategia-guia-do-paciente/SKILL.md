@@ -19,12 +19,15 @@ description: >-
 
 Binding. **Antes de tudo**, confira se a skill `rumbo-estrategia` está entre as suas, com ou sem o
 prefixo `rumbo-core:`. Se não estiver, pare e diga: falta o plugin `rumbo-core@rumbo`,
-ou ele está numa versão anterior à 0.12, que não tinha esta skill. Instalar:
+ou ele está numa versão anterior à 0.17, que não tem a cascata por squad, a leitura dos documentos nem o cérebro. Instalar:
 `/plugin marketplace add Rumbo-Builders/product-skills` e `/plugin install rumbo-core@rumbo`.
 Atualizar: `/plugin marketplace update rumbo`. Sem o método não há condução nem régua.
 
 Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`, `${CLAUDE_PLUGIN_ROOT}/contexto/productops.md`
-e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
+e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`. Leia também
+`${CLAUDE_PLUGIN_ROOT}/contexto/cerebro.md`: o **cérebro** da casa mora no ProductOps e se lê
+pelas tools `cerebro_*`, com a fonte citada. Chave sem o escopo `cerebro`, ou cérebro
+ainda vazio, não é para parar: diga isso e siga.
 
 ## ENTRADAS
 
@@ -34,8 +37,17 @@ e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
   análise da IA vêm do ProductOps (`estrategia_contexto`, `estrategia_analise`).
   Apostas e OKRs do ciclo vêm do módulo e não entram no envelope.
 - **Sem a chave:** a versão anterior vem da página publicada, como o método descreve.
-- **Fontes:** o que quem conduz trouxer, datado (reuniões, atas, notas). Leituras dos
-  KRs pelo Amplitude quando ligado, ou pela pessoa.
+- **De quem é a cascata:** a da casa, ou a de um squad com cascata própria
+  (`cascata_propria` em `squads_listar`). Squad sem ela dá erro: pare e diga.
+- **Fontes:** o que quem conduz trouxer, datado (reuniões, atas, notas), **mais o
+  cérebro e os documentos**. Comece por `cerebro_contexto` (com o `squad`, na cascata de
+  um squad): as notas dão decisões tomadas, decisões em aberto e riscos, e os documentos
+  vêm na ordem do que as sustenta. Leia com `documento_ler` os marcados em `sustenta` e
+  cite nota e seção, ou título e data. Leituras dos KRs pelo Amplitude quando ligado, ou
+  pela pessoa.
+- **Apêndice com fontes:** ao gravar um apêndice, declare em `fontes` o que leu. Se a
+  resposta trouxer `documentos_nao_lidos` ou `notas_nao_lidas`, leia-os e edite o
+  apêndice antes de dar por pronto.
 - **Quem senta no conselho** se pergunta a cada revisão; não mora aqui.
 
 ## SAÍDAS
@@ -47,6 +59,9 @@ e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
   é o link público, criado só com confirmação.
 - **Sem a chave:** a página local do método, na mesma URL a cada versão.
 - **Ninguém recebe mensagem ao publicar.** A comunicação da estratégia é manual.
+- **A skill não escreve nas notas do cérebro.** No fecho da revisão, pergunte se as
+  escolhas decididas entram no cérebro e, com o sim, registre o episódio pela
+  `codifica-guia-do-paciente`.
 
 ## DESVIOS
 

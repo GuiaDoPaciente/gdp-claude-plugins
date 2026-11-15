@@ -1,30 +1,32 @@
 # O ProductOps do Guia do Paciente
 
-Lido pelas skills de one page, estratégia, apostas e OKRs. Diz como a casa liga o
+Lido pelas skills de one page, estratégia, apostas, OKRs, captura e consolidação. Diz como a casa liga o
 ProductOps e guarda as réguas que o módulo não tem campo para guardar. O método está no
 `rumbo-core` (módulo `productops`); aqui só o que é desta casa.
 
 **O que não está aqui, de propósito.** Squads, pessoas, a estratégia publicada, as
 apostas e os OKRs de hoje: o ProductOps é a fonte, e cada um se lê de lá na hora
 (`squads_listar`, `pessoas_buscar`, `estrategia_contexto`, `apostas_listar`,
-`okrs_listar`). Cópia aqui envelhece na semana seguinte.
+`okrs_listar`). Cópia aqui envelhece na semana seguinte. O porquê das decisões mora no
+cérebro, que também é do ProductOps e se lê pelas tools `cerebro_*` (ver `cerebro.md`).
 
 ## Como ligar
 
 Casa `guiadopaciente`, sem hífens: é o `time` do envelope da estratégia e o slug da
-empresa no ProductOps. Base `https://productops-304519972441.europe-west1.run.app`.
+empresa no ProductOps. Base `https://app.rumbo.builders`.
 
 Três variáveis no ambiente de quem gera, nunca num arquivo versionado:
 
 ```bash
 export RUMBO_ORIGEM=productops
-export RUMBO_ONEPAGE_API_PRODUCTOPS="https://productops-304519972441.europe-west1.run.app"
+export RUMBO_ONEPAGE_API_PRODUCTOPS="https://app.rumbo.builders"
 export RUMBO_ONEPAGE_TOKEN_PRODUCTOPS="po_..."
 ```
 
 A chave se cria no ProductOps, em Configuração > Chaves de API
 (`/empresas/guiadopaciente/chaves-api`). Escopos: `artefatos` para one page e
-estratégia, `apostas`, `okrs` e `insights` para o resto. Chave sem um escopo não trava o
+estratégia, `apostas`, `okrs` e `insights` para o resto, mais `cerebro` para ler o
+cérebro e registrar episódios. Chave sem um escopo não trava o
 fluxo: aquela parte cai para o texto pronto para colar na tela, como o módulo descreve.
 
 O plugin já declara o servidor MCP `productops` com essa chave. Com ela no ambiente, as

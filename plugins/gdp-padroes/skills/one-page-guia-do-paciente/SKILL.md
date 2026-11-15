@@ -21,13 +21,16 @@ description: >-
 
 Binding. **Antes de tudo**, confira se a skill `rumbo-one-page` está entre as suas, com
 ou sem o prefixo `rumbo-core:`. Se não estiver, pare e diga: falta o plugin
-`rumbo-core@rumbo`, ou ele está numa versão anterior à 0.12, que não tinha esta skill.
+`rumbo-core@rumbo`, ou ele está numa versão anterior à 0.17, que não tem a cascata por squad, a leitura dos documentos nem o cérebro.
 Instalar: `/plugin marketplace add Rumbo-Builders/product-skills` e
 `/plugin install rumbo-core@rumbo`. Atualizar: `/plugin marketplace update rumbo`. Sem
 o método não há condução nem régua. Não
 improvise um one page sem ele.
 
 Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md` e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
+Leia também `${CLAUDE_PLUGIN_ROOT}/contexto/cerebro.md`: o **cérebro** da casa mora no
+ProductOps e se lê pelas tools `cerebro_*`, com a fonte citada. Chave sem o escopo
+`cerebro`, ou cérebro ainda vazio, não é para parar: diga isso e siga.
 
 ## ENTRADAS
 
@@ -35,6 +38,12 @@ Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md` e `${CLAUDE_PLUGIN_ROOT}/context
   Nada aqui fixa squad, desenho ou aba.
 - **Com a chave do ProductOps** (ver `contexto/productops.md`): o dossiê do squad, o
   desenho dele (`one_page_desenho_ver`), os OKRs, as apostas e os sinais vêm de lá.
+- **Documentos do squad:** `documentos_listar` com o `squad` e `finalidade: "ROADMAP"`.
+  Prazo, número ou escopo combinado se procura neles antes de perguntar, com título e data.
+- **O cérebro e os documentos:** `cerebro_contexto` com o `squad` traz as notas do squad
+  e da casa e os documentos na ordem do que as sustenta. Objetivo, Decisões em aberto, Próximos marcos e Riscos da nota alimentam as etapas de contexto e de ação e decisão; o Estado atual é ponto de partida, nunca o que mudou na semana. Leia com
+  `documento_ler` os marcados em `sustenta` antes de perguntar um dado, e cite nota e
+  seção, ou título e data. Sem nota sobre o tema, diga "não está registrado" e siga.
 - **Sem a chave:** a versão anterior e o destino estão em
   `${CLAUDE_PLUGIN_ROOT}/skills/one-page-guia-do-paciente/referencia/caminho-local.md`.
 - **Linear e Amplitude, recomendados:** movimento pelo Linear (`contexto/linear.md`,
@@ -50,6 +59,9 @@ Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md` e `${CLAUDE_PLUGIN_ROOT}/context
 - **Sem a chave:** o motor do Guia renderiza e o artifact do Claude publica, como
   descreve `referencia/caminho-local.md`. É o destino da etapa `publicar` do método,
   não um fluxo à parte.
+- **O one page não escreve nas notas do cérebro.** O que mudou na semana (marco movido,
+  decisão tomada, risco novo) é o que o cérebro precisa. No fecho, pergunte se o que foi decidido aqui entra no cérebro. Com o
+  sim, carregue a `codifica-guia-do-paciente` e registre o episódio, com o `squad`.
 
 ## DESVIOS
 

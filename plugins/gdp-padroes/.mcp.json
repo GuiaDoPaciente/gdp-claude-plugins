@@ -2,7 +2,7 @@
   "mcpServers": {
     "productops": {
       "type": "http",
-      "url": "https://productops-304519972441.europe-west1.run.app/api/mcp",
+      "url": "https://app.rumbo.builders/api/mcp",
       "headers": {
         "Authorization": "Bearer ${RUMBO_ONEPAGE_TOKEN_PRODUCTOPS}"
       },

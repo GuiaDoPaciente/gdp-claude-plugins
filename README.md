@@ -6,7 +6,7 @@ Repositório privado da organização: **o que é específico daqui mora aqui, e
 ## O que tem
 
 **`gdp-padroes`**: o sistema visual da marca, o contexto da casa (tom, vocabulário,
-régua do RICE, conectores) e seis skills derivadas:
+régua do RICE, conectores) e oito skills derivadas:
 
 | Skill | O que faz | Método no `rumbo-core` |
 |---|---|---|
@@ -16,6 +16,8 @@ régua do RICE, conectores) e seis skills derivadas:
 | `okrs-guia-do-paciente` | Criar, editar e acompanhar OKRs | `rumbo-okrs` |
 | `release-notes-guia-do-paciente` | As novidades da semana em PDF | `rumbo-release-notes` |
 | `deck-guia-do-paciente` | Decks no KV do brand book | `rumbo-deck` |
+| `codifica-guia-do-paciente` | Registrar no cérebro o relato de uma reunião, 1:1, análise ou decisão | `rumbo-codifica` |
+| `consolida-guia-do-paciente` | Revisar e decidir o que a consolidação propõe mudar no cérebro | `rumbo-consolida` |
 
 As skills daqui **delegam** para o método: trazem o que é do Guia do Paciente e deixam
 o `rumbo-core` conduzir a conversa, etapa por etapa, e aplicar a régua.
@@ -49,6 +51,8 @@ dependência sozinha não basta nesse canal.
 
 **Para atualizar:** `/plugin marketplace update gdp` e `/plugin marketplace update rumbo`,
 ou ligue a atualização automática dos dois em `/plugin` > Marketplaces.
+A chave de cada pessoa precisa do escopo Cérebro para ler o cérebro e registrar episódios
+(ver [`contexto/productops.md`](plugins/gdp-padroes/contexto/productops.md)).
 
 ## Com e sem o ProductOps
 
@@ -67,7 +71,7 @@ Para ligar, crie a chave no ProductOps (Configuração > Chaves de API, com os e
 
 ```bash
 export RUMBO_ORIGEM=productops
-export RUMBO_ONEPAGE_API_PRODUCTOPS="https://productops-304519972441.europe-west1.run.app"
+export RUMBO_ONEPAGE_API_PRODUCTOPS="https://app.rumbo.builders"
 export RUMBO_ONEPAGE_TOKEN_PRODUCTOPS="po_..."
 ```
 

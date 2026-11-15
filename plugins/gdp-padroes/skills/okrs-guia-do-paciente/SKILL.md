@@ -18,18 +18,28 @@ description: >-
 
 Binding. **Antes de tudo**, confira se a skill `rumbo-okrs` está entre as suas, com ou sem o
 prefixo `rumbo-core:`. Se não estiver, pare e diga: falta o plugin `rumbo-core@rumbo`,
-ou ele está numa versão anterior à 0.12, que não tinha esta skill. Instalar:
+ou ele está numa versão anterior à 0.17, que não tem a cascata por squad, a leitura dos documentos nem o cérebro. Instalar:
 `/plugin marketplace add Rumbo-Builders/product-skills` e `/plugin install rumbo-core@rumbo`.
 Atualizar: `/plugin marketplace update rumbo`. Sem o método não há condução nem régua.
 
 Leia `${CLAUDE_PLUGIN_ROOT}/contexto/perfil.md`, `${CLAUDE_PLUGIN_ROOT}/contexto/productops.md`
-e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
+e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`. Leia também
+`${CLAUDE_PLUGIN_ROOT}/contexto/cerebro.md`: o **cérebro** da casa mora no ProductOps e se lê
+pelas tools `cerebro_*`, com a fonte citada. Chave sem o escopo `cerebro`, ou cérebro
+ainda vazio, não é para parar: diga isso e siga.
 
 ## ENTRADAS
 
 - **Casa** `guiadopaciente`: é o `--time` do estado. Squad, dono e ciclo vêm do
   ProductOps (`squads_listar`, `pessoas_buscar`, `ciclo_ativo`); nada disso mora aqui.
-- **A estratégia publicada**, para conferir cada item contra a cascata.
+- **A estratégia publicada**, para conferir cada item contra a cascata. Item de squad
+  com cascata própria (`cascata_propria` em `squads_listar`) serve a escolha da cascata
+  dele, não a da casa.
+- **Documentos** da casa e do squad (`documentos_listar` com `finalidade: "OKRS"`).
+- **O cérebro e os documentos:** `cerebro_contexto` com o `squad` traz as notas do squad
+  e da casa e os documentos na ordem do que as sustenta. O Objetivo e os Próximos marcos da nota são o ponto de partida do objetivo e dos KRs. Leia com
+  `documento_ler` os marcados em `sustenta` antes de perguntar um dado, e cite nota e
+  seção, ou título e data. Sem nota sobre o tema, diga "não está registrado" e siga.
 
 ## SAÍDAS
 
@@ -37,6 +47,8 @@ e `${CLAUDE_PLUGIN_ROOT}/contexto/conectores.md`.
   explícita antes de cada gravação.
 - **Sem a chave:** rascunhos em `.rumbo/`, levados para a próxima revisão da
   estratégia, como o método descreve.
+- **A skill não escreve nas notas do cérebro.** No fecho, pergunte se o que foi decidido aqui entra no cérebro. Com o
+  sim, carregue a `codifica-guia-do-paciente` e registre o episódio, com o `squad`.
 
 ## DESVIOS
 
