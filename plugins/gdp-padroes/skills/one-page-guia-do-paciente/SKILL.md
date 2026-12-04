@@ -21,7 +21,8 @@ description: >-
 
 Binding. **Antes de tudo**, confira se a skill `rumbo-one-page` está entre as suas, com
 ou sem o prefixo `rumbo-core:`. Se não estiver, pare e diga: falta o plugin
-`rumbo-core@rumbo`, ou ele está numa versão anterior à 0.17, que não tem a cascata por squad, a leitura dos documentos nem o cérebro.
+`rumbo-core@rumbo`, ou ele está numa versão anterior à 0.23, que não tem os blocos livres (html, cartões,
+aviso), o funil com empresas nem o `one_page_ler`.
 Instalar: `/plugin marketplace add Rumbo-Builders/product-skills` e
 `/plugin install rumbo-core@rumbo`. Atualizar: `/plugin marketplace update rumbo`. Sem
 o método não há condução nem régua. Não
@@ -63,6 +64,13 @@ ProductOps e se lê pelas tools `cerebro_*`, com a fonte citada. Chave sem o esc
   decisão tomada, risco novo) é o que o cérebro precisa. No fecho, pergunte se o que foi decidido aqui entra no cérebro. Com o
   sim, carregue a `codifica-guia-do-paciente` e registre o episódio, com o `squad`.
 
+- **Página pronta do time** (o caso do Comercial, que já tem o one page e o funil
+  montados à mão): siga "Material pronto do time" no método. O HTML do time entra
+  inteiro num bloco `html` com fonte e data; OKRs, indicadores e funil viram blocos
+  da casa; nada se reescreve, completa ou omite, e o que não couber é lista para a
+  pessoa antes de publicar. Defina o desenho com os `ref` (`one_page_desenho_definir`)
+  antes do publish, e confira depois com `one_page_ler`.
+
 ## DESVIOS
 
 - **Registro interno, não linguagem de paciente.** O de-para do `perfil.md` vale para o
@@ -74,7 +82,8 @@ ProductOps e se lê pelas tools `cerebro_*`, com a fonte citada. Chave sem o esc
 - **Célula de roadmap.** Uma iniciativa por célula, texto curto, sem "concluído".
 - **Farol de quatro níveis**, julgamento de quem conduz e dito como tal: no prazo,
   atenção, risco e parado.
-- **Cor.** Quem cuida é o tema; não escreva cor no HTML.
+- **Cor.** Quem cuida é o tema; não escreva cor no HTML que você gera. O HTML que o
+  time mandou fica como veio.
 
 ## DELEGAÇÃO
 
