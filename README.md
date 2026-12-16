@@ -109,6 +109,10 @@ Disso decorre uma regra dura para quem editar este repositório:
   diverge em semanas. Isso vale para a condução: skill daqui não tem fluxo próprio.
 - **A derivada não lê o método por caminho, ela delega por nome.** Nenhum caminho
   começando com `plugins/`, `../` ou `~/` apontando para dentro de outro plugin.
-- **Os quatro manifestos andam juntos.** `.claude-plugin/marketplace.json`,
-  `.agents/plugins/marketplace.json`, `plugins/gdp-padroes/.claude-plugin/plugin.json` e
-  `plugins/gdp-padroes/plugin.json`, com o mesmo nome e a mesma versão.
+- **Os três manifestos andam juntos.** `.claude-plugin/marketplace.json`,
+  `.agents/plugins/marketplace.json` e `plugins/gdp-padroes/.claude-plugin/plugin.json`,
+  com o mesmo nome e a mesma versão.
+- **Sem manifesto portável na raiz do plugin.** Um `plugin.json` com o schema
+  `agent-plugins.org` faz o Codex ler o `mcp.json` portável, que não aceita
+  `bearer_token_env_var` e descarta o cabeçalho `Authorization`: o ProductOps fica sem
+  chave. O Codex lê o `.claude-plugin/plugin.json` e o `.mcp.json`, como o Claude Code.
