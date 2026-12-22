@@ -1,12 +1,38 @@
 # Catálogo de layouts · deck do Guia do Paciente
 
 Um slide, um layout. Campos marcados com `*` são obrigatórios. Todo slide aceita
-também `notas` (notas do apresentador) e `numerar: false`. Layouts com mosaico aceitam
-`mosaico` com o nome da composição (`capa-multicor`, `capa-navy`, `cores-verde`,
-`cores-quente`, `cores-azul`, `cores-multicor`); sem ele, `familia` decide.
+também `notas` (notas do apresentador) e `numerar: false`. **Comece pelos layouts das
+apresentações finais**; os outros cobrem o que eles não cobrem.
 
 Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`).
 `\n` quebra linha.
+
+## Apresentações finais (nov/2026): o padrão
+
+Fundo por `fundo`: `navy`, `laranja` ou `claro`. No envelope, `pe: {titulo, texto}` assina
+o rodapé e `logo_cliente` põe a marca do evento no alto. `sobre` é a linha em caixa-alta
+acima do título. `fonte` sai no rodapé e é obrigatória quando há número.
+
+| Layout | Quando usar | Campos |
+|---|---|---|
+| `abertura` | Capa: foto + faixa de mosaico | `foto*`, `titulo*`, `sobre`, `apoio`, `data`, `mosaico` |
+| `foto_frase` | Uma frase sobre momento real | `foto*`, `titulo*`, `apoio`, `lado`, `foco` |
+| `numero_gigante` | Um número que para a sala | `valor*`, `unidade`, `texto*`, `foto`, `apoios` (até 2 `{valor, texto}`), `fonte*` |
+| `numeros` | 2 a 4 números, com mapa do Brasil | `titulo*`, `numeros*` `{valor, unidade, rotulo}`, `mapa`, `fonte*` |
+| `escada` | 3 ou 4 dores ou passos em degraus | `titulo*`, `itens*` `{titulo, texto}`, `janelas` (até 6 nomes de site) ou `foto` |
+| `grade_icones` | 4 pontos com ícone | `titulo*`, `itens*` `{icone, titulo, texto}` |
+| `etapas` | Processo de 3 a 5 etapas | `titulo*`, `apoio`, `etapas*` `{titulo, texto, selo, resultado}`, `destaque`, `barra` `{valor, rotulo, complemento}` |
+| `caminhos` | As vias de acesso, com o celular | `titulo*`, `vias*` (até 6), `texto`, `destaque`, `tela_mobile` |
+| `aparelho` | Print real na frente do mosaico | `titulo*` (curto), `texto`, `itens`, `tela`, `aparelho: "celulares"` + `telas`, `mosaico` |
+| `depoimento` | Fala de médico ou paciente | `fala*`, `autor*`, `fonte`, `foto`, `playfair` |
+| `perguntas` | Perguntas frequentes | `titulo*`, `itens*` `{icone, pergunta, resposta}` |
+| `fotos_simbolo` | Fecho: fotos dentro do símbolo | `fotos*` (1 ou 3), `focos`, `titulo*`, `palavra`, `contato`, `qr` |
+| `fecho_foto` | Fecho com foto e degradê | `foto*`, `texto*`, `titulo`, `cor` (`roxo`, `navy`, `laranja`), `qr` |
+
+## Brand book, site, campanha e B2B
+
+`mosaico` escolhe a composição pelo nome nos layouts que levam mosaico; `familia`
+(`verde`, `quente`, `azul`, `multicor`, `navy`) escolhe a versão em `capa`, `secao` e `fecho`.
 
 | Layout | Referência visual | Quando usar |
 |---|---|---|
@@ -18,7 +44,6 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 | `cards` | Seção "Por que confiar" do site | 2 a 4 argumentos com foto |
 | `perfis` | Seção "Para quem é" do site | Públicos, personas, segmentos |
 | `produto` | Site em notebook e celular | Produto, demonstração, tecnologia |
-| `numeros` | Tipografia display do brand book | 2 a 4 números com fonte |
 | `vidro` | Cartões translúcidos das págs. 9 a 15 | Mensagem-síntese sobre foto inteira |
 | `topicos` | Painel navy do template | 3 ou 4 tópicos numerados |
 | `fecho` | Pág. 20 "Obrigado." | Encerramento e contato |
@@ -54,7 +79,7 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 
 ## editorial
 - `frase*` em Playfair Display, até 3 linhas curtas.
-- `apoio`, `familia`, `seta` (padrão `true`), `tam` (padrão 40).
+- `apoio`, `mosaico` (padrão `faixa-multicor`), `seta` (padrão `true`), `tam` (padrão 40).
 
 ## passos
 - `titulo*`, `passos*`: lista de `{titulo, texto}`, de 3 a 5.
@@ -73,12 +98,6 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 - `etiqueta`, `texto`, `itens` (até 3), `dispositivos` (`ambos`, `notebook`,
   `celular`), `tela_desktop`, `tela_mobile` (padrão os prints da home),
   `busca` (barra de busca do site; padrão `true`), `nos` (pontos lima na grade).
-
-## numeros
-- `titulo*`, `numeros*`: lista de `{valor, rotulo}`, 2 a 4. Valor curto: "5", "R$ 0",
-  "48 h".
-- `fonte*` — origem, recorte e data. Sem fonte, o número não entra.
-- `etiqueta`, `familia` (faixa de mosaico sangrando no rodapé; padrão `verde`), `tam_valor`.
 
 ## vidro
 - `foto*`, `titulo*`.
@@ -156,7 +175,7 @@ Marcação de texto: `**forte**` e `==destaque==`, combináveis (`==**assim**==`
 ## labirinto
 - `titulo*`, `vias*`: 4 `{titulo, texto}`, nos cantos (sentido horário a partir do
   canto superior esquerdo).
-- `dores`: até 4 `{titulo, texto}` com marcadores de mosaico; `gargalo`:
+- `dores`: até 4 `{titulo, texto}` numeradas; `gargalo`:
   `{fala, legenda}` (a fala do médico em Playfair); `etiqueta`, `texto`, `centro`.
 
 ## Tom dos layouts tech

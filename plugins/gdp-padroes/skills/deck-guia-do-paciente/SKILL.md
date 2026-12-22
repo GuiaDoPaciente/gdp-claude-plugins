@@ -2,8 +2,8 @@
 name: deck-guia-do-paciente
 description: >-
   Monta ou revisa apresentações do Guia do Paciente no KV do brand book (abril/2026)
-  e do site: mosaicos geométricos coloridos, GC Quark, Inter Tight e Playfair Display,
-  fotos de momentos reais de acesso a medicamento e telas com o print do site. Use
+  e das apresentações finais: fundos texturizados navy, laranja e claro, mosaicos do
+  brand book, GC Quark, Inter Tight e Playfair Display, fotos de momentos reais de acesso a medicamento e telas com o print do site. Use
   quando pedirem deck, slides, apresentação ou pptx do Guia do Paciente ou do GDP,
   quando mencionarem o KV, o brand book ou o template institucional, ou quando colarem
   conteúdo pedindo para virar slide da marca.
@@ -19,11 +19,32 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 
 - O conteúdo: o que a apresentação precisa dizer, para quem e para decidir o quê.
 - Fotos novas, se houver. As que já vêm com o plugin estão no catálogo abaixo.
-- Fontes instaladas na máquina que gera **e** na que apresenta: **GC Quark** (licença
-  comercial da Glyphonic, não versionada aqui: peça o arquivo ao time de marca),
-  **Inter Tight** e **Playfair Display** (Google Fonts). Sem elas o PowerPoint troca
-  por uma fonte de sistema e o KV some. Cheque com `ls ~/Library/Fonts | grep -iE
-  "quark|intertight|playfair"` antes de gerar.
+- **Fontes: não é pedido, é trava.** O gerador confere e instala antes de montar. Ver
+  FONTES, logo abaixo.
+
+## FONTES (o que mais quebra o KV)
+
+Sem a fonte instalada, o PowerPoint troca por Calibri ou Arial sem avisar. Já aconteceu:
+o book comercial foi exportado em PDF inteiro em Arial e Calibri. São duas máquinas a
+garantir, a de quem **gera** e a de quem **abre**.
+
+**Quem gera.** `gerar_deck.py` chama `scripts/fontes.py`, que instala **Inter Tight** e
+**Playfair Display** (vêm com a skill, licença OFL) e procura a **GC Quark** em Downloads,
+Mesa e Documentos, solta ou dentro de um zip. Se instalar alguma, avise a pessoa para
+**fechar e abrir o PowerPoint**. Se faltar fonte, o deck não é gerado.
+- A GC Quark é comercial (Glyphonic) e não vem com a skill nem entra no git. Faltou: peça
+  à pessoa que consiga o `gc-quark.otf` com o time de marca e salve em Downloads.
+- `--sem-quark` gera com Inter Tight ExtraBold no lugar. Só use se a pessoa aceitar, e diga
+  isso na entrega.
+
+**Quem abre.** O gerador grava ao lado do deck o zip `Fontes - instale antes de abrir.zip`,
+com as fontes livres e o passo a passo. Entregue os dois juntos e diga, em uma linha, que o
+zip vem primeiro. Para quem só vai ler, mande o PDF, que leva as fontes embutidas. Rodando
+na nuvem (Cowork, web), as fontes ficam no servidor, não no computador da pessoa: o zip é
+obrigatório. Não prometa fonte embutida no `.pptx`: o PowerPoint do Mac ignorou no teste.
+
+**Deck que veio de fora ou PDF exportado:** `python fontes.py --conferir arquivo` acusa
+fonte fora do KV e PDF exportado em máquina sem as fontes.
 
 ## SAÍDAS
 
@@ -39,8 +60,9 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
    ele, escreva o arco você mesmo e diga isso ao usuário.
 2. **Escolha um layout por slide** em `referencia/layouts.md`. O catálogo existe para
    que ninguém invente slide fora do KV. Se nenhum serve, diga qual falta, não improvise.
-3. **Escreva o envelope** partindo de `scripts/exemplo-deck.json` (institucional) ou
-   `scripts/exemplo-campanha.json` (variáveis das peças aprovadas). Caminho de foto e de
+3. **Escreva o envelope** partindo de `scripts/exemplo-apresentacao.json` (**o
+   padrão atual**, das apresentações finais), `exemplo-deck.json` (brand book e site) ou
+   `exemplo-campanha.json` (peças da campanha). Caminho de foto e de
    print é relativo a `assets/` ou ao próprio envelope.
 4. **Gere:**
    ```bash
@@ -50,8 +72,8 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 5. **Confira a prévia.** No Mac com PowerPoint, exporte para PDF por AppleScript
    (`save active presentation ... as save as PDF`) e olhe as páginas; com LibreOffice,
    `soffice --headless --convert-to pdf`. Procure texto vazando de cartão, título em
-   mais linhas que o espaço, e fonte substituída (liste as fontes do PDF: tem de
-   aparecer `GCQuark`, `InterTight` e `PlayfairDisplay`).
+   mais linhas que o espaço, e fonte substituída: rode `fontes.py --conferir` no `.pptx`
+   **e** no PDF. Olhe também cada mosaico: inteiro, grande, encostado na borda.
 
 ## O KV, em regras que o gerador já aplica e que o envelope não pode furar
 
@@ -61,19 +83,50 @@ Binding. Método no `rumbo-core`. Leia antes `${CLAUDE_PLUGIN_ROOT}/contexto/per
 |---|---|---|
 | GC Quark | Display da marca, a voz mais forte | Título da capa, palavra vazada gigante de seção, "Obrigado.", números de destaque, numeração de página |
 | Inter Tight | Texto e títulos de conteúdo, como no site | Títulos (Light/Medium com trecho em SemiBold), corpo, etiquetas em pílula |
-| Playfair Display | Manchete editorial pontual | Só no layout `editorial`: frase de virada, manifesto, "Veja como funciona:" |
+| Playfair Display | Manchete editorial pontual | `editorial` e fala em `depoimento` (`playfair: true`): frase de virada, manifesto, citação |
 
 Playfair aparece no máximo em um ou dois slides por deck. Se aparecer em todo slide,
 deixa de ser destaque. GC Quark nunca vai em parágrafo.
 
-**Mosaicos: exatamente os do brand book, nunca redesenhados.** O gerador não cria
-mosaico: ele desenha os caminhos vetoriais extraídos do PDF (`assets/mosaicos/`), com
-forma, cor e empilhamento originais, e recorta com uma máscara da cor do fundo, como o
-próprio brand book faz. São duas composições: **capa** (págs. 1 e 20, em `multicor` e
-`navy`) e **cores** (págs. 8 a 14, em `verde`, `quente`, `azul` e `multicor`). O campo
-`familia` escolhe a versão; `mosaico` escolhe a composição pelo nome. Não desenhe
-mosaico à mão nem com outro script: se o brand book ganhar composição nova, rode
-`scripts/extrair_mosaicos.py` sobre o PDF novo (precisa de `pymupdf`).
+**Fundo nunca é chapado.** São três, em `assets/fundos/`, aplicados como fundo do slide:
+
+| `fundo` | Como é | Quando | Texto e destaque |
+|---|---|---|---|
+| `navy` | Azul-escuro que abre em petróleo | Dor, problema, dado forte | Branco, destaque lima |
+| `laranja` | Laranja em degradê com linhas de construção | Virada, processo, prova, fecho | Navy, destaque branco |
+| `claro` | Cinza-azulado com linhas brancas | Produto, solução, conteúdo denso | Navy, destaque laranja |
+
+Alterne os três ao longo do deck; não faça mais de três slides seguidos no mesmo fundo.
+Navy, laranja e lima são as cores-chave e aparecem em todo deck. As outras (roxo, verde,
+azul, vinho, amarelo) entram pelo mosaico, pelo `arco-iris` e pelas fotos: são elas que
+dão o "para todos". A sensação é tech, moderna, ágil e limpa: uma ideia por slide, muito
+respiro, contraste de peso no título.
+
+**Mosaico: grande, inteiro e na borda, ou não entra.** Mosaico não é enfeite para
+preencher canto. O gerador só desenha os vetores originais de `assets/mosaicos/`, numa
+escala única (não estica), agrupados e com a proporção travada. Ele **recusa o deck** se:
+- o layout não leva mosaico (só `capa`, `abertura`, `secao`, `editorial`, `aparelho`,
+  `fecho`, `chamada`, `assinatura` e quatro de palco);
+- a célula for menor que 1/7 da altura do slide;
+- ele estiver solto, sem sangrar por uma borda;
+- aparecer menos de 2 x 2 células (nada de tira fina).
+
+Avisa também se houver mosaico demais ou mais de três composições no deck. Se for
+recusado, troque de layout; não mexa na trava. Marcador de lista é círculo com número,
+nunca uma célula de mosaico em miniatura. Precisa de grafismo num slide de conteúdo? Use
+as linhas de construção, que já vêm nos fundos, ou o `simbolo-contorno`.
+
+| Composição | Formato | Uso |
+|---|---|---|
+| `faixa-multicor` | 3 x 6, vertical | Abertura e editorial, na altura toda |
+| `faixa-lima-azul` | 3 x 7, vertical | Painel atrás de aparelho |
+| `painel-quente` | 3 x 5, vertical | Painel atrás de aparelho |
+| `arco-iris` | Colunas de cor arredondadas | Atrás de aparelho, tema "para todos" |
+| `capa-*`, `cores-*` | 7 x 3, horizontal | `capa`, `secao`, `fecho` |
+| `aprovado-canto`, `aprovado-faixa` | 4 x 2 e 6 x 2 | Campanha |
+
+Composição nova entra por `scripts/importar_svg.py` (SVG do time de marca) ou
+`scripts/extrair_mosaicos.py` (PDF do brand book), nunca redesenhada.
 
 As peças aprovadas da campanha trouxeram mais duas, em roxo e laranja: **aprovado-canto**
 (4 × 2, do post "Tem receita na mão") e **aprovado-faixa** (6 × 2, do rodapé dos
@@ -84,7 +137,8 @@ peça aprovada entra lá, descrita célula a célula, e nunca por sorteio.
 **Cor.** Navy `#171B33` é a base escura de todas as famílias. Lima `#9FC418` destaca
 trecho de título, sobre navy ou em corpo grande (32 pt ou mais) sobre branco, como no
 site. Em texto pequeno sobre branco, lima não passa contraste: use navy em SemiBold.
-Laranja é fundo de seção ou botão, nunca texto.
+Laranja `#E55811` destaca trecho de título grande sobre fundo claro; em texto
+pequeno, não.
 
 **Fotos: momento de uso, não sorriso de banco de imagem.** Toda foto mostra um dos
 momentos em que o Guia entra: a consulta, a receita, o medicamento na mão, o cuidador
@@ -128,16 +182,13 @@ Regras que vêm junto:
 
 ## Deck comercial e tech (B2B)
 
-**Claro primeiro.** A preferência do time é branco e laranja, com pouco fundo escuro:
-os layouts tech saem em branco com grade cinza e acentos laranja, e os painéis de
-destaque (`topicos`, `diferenciais`, `blocos`, `duas_colunas`) saem em laranja. Navy
-fica para quando pedirem (`tom: "navy"`, `painel: "navy"`), e no máximo um ou dois
-slides por deck. Fecho de deck comercial usa o mosaico colorido (`familia: "multicor"`).
+**Ritmo de fundos.** Vale a alternância navy, laranja e claro. Slide denso (diagrama,
+tabela, print) vai no claro.
 
 **O labirinto é a imagem da dor.** A fundadora gosta da ideia do labirinto para falar
 da jornada fragmentada. O layout `labirinto` a redesenha no KV: o paciente no centro,
 as vias de acesso nos cantos, cada caminho tracejado terminando num beco (×), e as dores
-listadas ao lado com marcadores de mosaico. Use-o no lugar do labirinto 3D antigo.
+listadas ao lado com número. Use-o no lugar do labirinto 3D antigo.
 
 A mandala com o celular no centro (`ecossistema`, modo `conectado`) está aprovada como
 slide de solução: não mude a composição.
@@ -167,9 +218,30 @@ de ilustração, print real em aparelho desenhado, número com fonte, navy com g
 | `paciente-consultando-guia.jpg` | Mão com celular na home do Guia, notebook com o site ao fundo | Produto, busca, tecnologia |
 | `consulta-paciente-idosa.jpg` | Paciente idosa sorri para a médica, que preenche a ficha | Consulta, primeira receita. Da peça aprovada: resolução baixa, use em moldura até ~6 pol |
 | `medica-atende-paciente.jpg` | Médica atende paciente de costas, estetoscópio, olhar no papel | Consulta, relação médico-paciente. Da peça aprovada: até ~5 pol |
+| `homem-le-documento.jpg` | Homem lê um papel em casa, preocupado | Dúvida depois da consulta, burocracia |
+| `rua-receita-na-mao.jpg` | Mulher atravessa a rua com a receita na mão | Jornada, "depois da receita" |
+| `onibus-receita.jpg` | Mulher no ônibus com a receita | Deslocamento, espera, distância |
+| `consulta-escuta.jpg` | Paciente escuta o médico | Abertura, consulta |
+| `maos-cartela.jpg` | Mãos seguram uma cartela | Número de tratamento, uso contínuo |
+| `medica-jovem-paciente.jpg` | Médica jovem e paciente, vertical | `depoimento` de médico |
+| `balcao-entrega-receita.jpg` | Receita passa de mão no balcão | Farmácia |
+| `medico-orienta-paciente.jpg` | Médico orienta paciente na mesa | Orientação, consulta |
+| `profissional-acolhe.jpg` | Profissional sorri para a paciente | Associações, acolhimento |
+| `mulher-tablet-fundo-azul.jpg` | Mulher com tablet, fundo azul liso à esquerda | `perguntas` |
+| `criancas-diversidade.jpg` | Três crianças diferentes entre si | `fecho_foto`, "para todos" |
+| `busca-notebook.jpg`, `cuidadora-abraco.jpg`, `receita-balcao.jpg` | Busca, cuidado, balcão | Palco |
 | `parceria-reuniao.jpg` | Aperto de mão em reunião com equipe de saúde | **Só** parceria, indústria, B2B. Nunca para falar do paciente |
 
 `_base/` guarda a foto original antes da troca de tela; não use direto no deck.
+
+**Diversidade de verdade:** num deck, varie idade, cor da pele e gênero entre as fotos.
+
+## Grafismos e ícones
+
+- `assets/grafismos/`: `mapa-brasil` (pontilhado), `simbolo-contorno`, `aspas`. O gerador
+  tinge na cor do fundo.
+- `assets/icones/` (campo `icone`): `comprimido`, `consulta`, `labirinto`, `tempo`,
+  `documento`, `estetoscopio`, `etiqueta`, `carrinho`. São de linha; não misture com emoji.
 
 ## Prints do site (`assets/site/`)
 

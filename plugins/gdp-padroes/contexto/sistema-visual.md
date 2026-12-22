@@ -44,6 +44,13 @@ No site: lima `#9FC418` nos destaques de título, laranja `#EF8022` no botão, f
 "A cor não é regra, é expressão" (pág. 6): a marca troca de família conforme a peça,
 mas uma peça (ou um slide) fica numa família só.
 
+### Apresentações (nov/2026)
+
+Direção aprovada nas apresentações finais, que vale para todo deck: fundo texturizado e
+nunca chapado (navy para petróleo, laranja em degradê, claro cinza-azulado), navy, laranja
+e lima como cores-chave, mosaico só grande, inteiro e sangrando pela borda, nunca pequeno.
+Os arquivos e a trava estão em `skills/deck-guia-do-paciente/`.
+
 ### Mosaico
 
 O device central. **Não é um padrão a recriar: são duas composições fixas**, e qualquer

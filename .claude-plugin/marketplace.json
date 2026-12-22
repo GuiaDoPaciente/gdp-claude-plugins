@@ -14,7 +14,7 @@
       "displayName": "Padroes Guia do Paciente",
       "source": "./plugins/gdp-padroes",
       "description": "Sistema visual e contexto do Guia do Paciente, e as skills de deck, release notes, one page, estrategia, apostas, OKRs, captura e consolidacao do cerebro. Com a chave do ProductOps, one page e estrategia publicam la, com link publico; sem a chave, o one page sai num artifact do Claude como sempre. Depende do rumbo-core, do marketplace rumbo, que traz o metodo e a conducao.",
-      "version": "0.7.1",
+      "version": "0.8.0",
       "author": {
         "name": "Rumbo"
       },

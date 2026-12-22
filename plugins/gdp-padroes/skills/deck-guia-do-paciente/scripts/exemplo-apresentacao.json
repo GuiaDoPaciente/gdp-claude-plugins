@@ -1,0 +1,266 @@
+{
+ "titulo": "Guia do Paciente · Apresentação no KV 2026",
+ "autor": "Guia do Paciente",
+ "saida": "exemplo-apresentacao.pptx",
+ "pe": {
+  "titulo": "**GUIA** DO PACIENTE",
+  "texto": "A jornada de acesso ao medicamento"
+ },
+ "slides": [
+  {
+   "layout": "abertura",
+   "foto": "fotos/consulta-escuta.jpg",
+   "foco": [
+    0.4,
+    0.4
+   ],
+   "sobre": "A jornada de acesso ao medicamento",
+   "titulo": "Depois da receita",
+   "apoio": "O centralizador inteligente do acesso ao medicamento. **Tudo em um só lugar.**",
+   "data": "**Dezembro** | 2026"
+  },
+  {
+   "layout": "foto_frase",
+   "foto": "fotos/onibus-receita.jpg",
+   "foco": [
+    0.6,
+    0.5
+   ],
+   "sobre": "A jornada que ninguém vê",
+   "titulo": "A receita sai do consultório. ==**O caminho até o remédio,**== não.",
+   "apoio": "Cada via de acesso tem uma regra, um site e uma fila."
+  },
+  {
+   "layout": "numero_gigante",
+   "foto": "fotos/maos-cartela.jpg",
+   "foco": [
+    0.62,
+    0.5
+   ],
+   "sobre": "A jornada que ninguém vê",
+   "valor": "75",
+   "unidade": "dias",
+   "texto": "em média **entre a receita e a primeira retirada** de um medicamento de alto custo pelo SUS.",
+   "apoios": [
+    {
+     "valor": "1 em cada 5",
+     "texto": "pessoas de baixa renda fica sem pelo menos um dos medicamentos da receita."
+    }
+   ],
+   "fonte": "Silva et al., Advances in Rheumatology, 2019 (artrite psoriásica, região de BH, 2014–2016). IBGE, PNS 2019."
+  },
+  {
+   "layout": "escada",
+   "sobre": "A dor na jornada de acesso atual",
+   "titulo": "É fragmentada\ne ==**exaustiva.**==",
+   "itens": [
+    {
+     "titulo": "Informação fragmentada",
+     "texto": "Muitas bases para consultar, cada uma com uma parte."
+    },
+    {
+     "titulo": "Perda de tempo",
+     "texto": "Demora entre a prescrição e o acesso ao medicamento."
+    },
+    {
+     "titulo": "Burocracia pública",
+     "texto": "Diversas páginas para pesquisar os protocolos."
+    },
+    {
+     "titulo": "Descontos desconhecidos",
+     "texto": "Farmácia, PBMs e programas de suporte."
+    }
+   ],
+   "janelas": [
+    "PCDT · Ministério da Saúde",
+    "Preço na farmácia",
+    "Programa do laboratório",
+    "Farmácia Popular",
+    "Rol ANS · convênio",
+    "Protocolo estadual"
+   ]
+  },
+  {
+   "layout": "grade_icones",
+   "sobre": "O problema",
+   "titulo": "A **falta de informação clara e centralizada** gera barreiras para o paciente e para a indústria.",
+   "itens": [
+    {
+     "icone": "comprimido",
+     "titulo": "Abandono silencioso",
+     "texto": "O paciente sai da consulta sem saber como, onde ou se pode acessar o medicamento."
+    },
+    {
+     "icone": "consulta",
+     "titulo": "Troca no balcão",
+     "texto": "Sem orientação clara, aceita a substituição na farmácia."
+    },
+    {
+     "icone": "labirinto",
+     "titulo": "Informação fragmentada",
+     "texto": "Cada via em um canal isolado, sem uma jornada única."
+    },
+    {
+     "icone": "tempo",
+     "titulo": "Pouco tempo em consulta",
+     "texto": "O médico não tem tempo de mapear o melhor caminho."
+    }
+   ]
+  },
+  {
+   "layout": "caminhos",
+   "sobre": "A solução",
+   "titulo": "Uma busca.\n==**Todas as vias.**==",
+   "texto": "O paciente digita o medicamento e vê, em um só lugar, por onde pode conseguir.",
+   "vias": [
+    "Gratuito pelo SUS",
+    "Grátis na farmácia",
+    "Pelo seu convênio",
+    "Desconto na farmácia",
+    "Apoio gratuito ao tratamento"
+   ]
+  },
+  {
+   "layout": "aparelho",
+   "sobre": "O produto",
+   "titulo": "A busca vem primeiro",
+   "texto": "O paciente digita o nome do medicamento e **vê os caminhos perto dele.**",
+   "itens": [
+    "Resultado por localização",
+    "Funciona no celular e no computador"
+   ]
+  },
+  {
+   "layout": "etapas",
+   "sobre": "Nossa mesa de curadoria",
+   "titulo": "Modelagem de IA ==**proprietária**==",
+   "apoio": "Camada com curadoria por **farmacêutico** para garantir acurácia de **100%** das informações.",
+   "destaque": 3,
+   "etapas": [
+    {
+     "titulo": "Coleta",
+     "texto": "Protocolos oficiais do Ministério da Saúde e das Secretarias estaduais.",
+     "resultado": "Dezenas de fontes"
+    },
+    {
+     "titulo": "Organização",
+     "texto": "Documentos analisados por patologia, medicamento e elegibilidade.",
+     "resultado": "+ 3 mil protocolos"
+    },
+    {
+     "titulo": "Extração com IA",
+     "texto": "A IA lê o protocolo inteiro e monta a lista de exames e documentos.",
+     "resultado": "95% de acurácia"
+    },
+    {
+     "titulo": "Curadoria",
+     "selo": "Humano",
+     "texto": "O farmacêutico confere item por item, corrige, completa e aprova.",
+     "resultado": "100% na entrega"
+    },
+    {
+     "titulo": "Publicação",
+     "texto": "O protocolo curado vira o checklist que o paciente usa no Guia.",
+     "resultado": "Interface amigável"
+    }
+   ],
+   "barra": {
+    "valor": 95,
+    "rotulo": "IA",
+    "complemento": "+ farmacêutico = 100% na entrega"
+   }
+  },
+  {
+   "layout": "numeros",
+   "sobre": "Base do Guia do Paciente",
+   "titulo": "Um ==**mapa**== que\n**ninguém tinha desenhado.**",
+   "numeros": [
+    {
+     "valor": "27",
+     "unidade": "UFs",
+     "rotulo": "**Protocolos nacionais e estaduais** com curadoria"
+    },
+    {
+     "valor": "3",
+     "unidade": "mil+",
+     "rotulo": "**Protocolos de acesso** mapeados"
+    },
+    {
+     "valor": "~14",
+     "unidade": "mil",
+     "rotulo": "**Medicamentos vigentes** na Anvisa"
+    }
+   ],
+   "fonte": "Base Guia do Paciente, novembro/2026."
+  },
+  {
+   "layout": "depoimento",
+   "foto": "fotos/medica-jovem-paciente.jpg",
+   "fala": "**Eu usaria demais.** Talvez até mais do que os pacientes.",
+   "autor": "MÉDICO NEUROLOGISTA, SÃO PAULO",
+   "fonte": "B. More Insights. Pesquisa qualitativa com médicos, abril/2026"
+  },
+  {
+   "layout": "perguntas",
+   "sobre": "Perguntas",
+   "titulo": "Frequentes",
+   "itens": [
+    {
+     "icone": "etiqueta",
+     "pergunta": "É gratuito?",
+     "resposta": "Sim, para o paciente."
+    },
+    {
+     "icone": "carrinho",
+     "pergunta": "Vende medicamentos?",
+     "resposta": "Não."
+    },
+    {
+     "icone": "documento",
+     "pergunta": "Substitui a receita?",
+     "resposta": "Não."
+    },
+    {
+     "icone": "estetoscopio",
+     "pergunta": "É do governo ou do laboratório?",
+     "resposta": "Não."
+    }
+   ]
+  },
+  {
+   "layout": "fotos_simbolo",
+   "fotos": [
+    "fotos/profissional-acolhe.jpg",
+    "fotos/rua-receita-na-mao.jpg",
+    "fotos/balcao-entrega-receita.jpg"
+   ],
+   "focos": [
+    [
+     0.62,
+     0.4
+    ],
+    [
+     0.4,
+     0.35
+    ],
+    [
+     0.45,
+     0.45
+    ]
+   ],
+   "titulo": "**Que ninguém deixe** de se tratar por **falta de informação.**",
+   "palavra": "Obrigada!",
+   "qr": "https://guiadopaciente.com.br"
+  },
+  {
+   "layout": "fecho_foto",
+   "foto": "fotos/criancas-diversidade.jpg",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "texto": "**Abra o site,** busque um medicamento da receita e confira o próximo passo.",
+   "qr": "https://guiadopaciente.com.br"
+  }
+ ]
+}
